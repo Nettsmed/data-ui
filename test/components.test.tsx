@@ -115,6 +115,34 @@ describe("Chart", () => {
   });
 });
 
+describe("Chart, a month cut at a day", () => {
+  const cut: ChartPoint[] = points.map((p, i) => (i === 4 ? { ...p, through: "2026-05-04" } : p));
+  it("says «t.o.m. 4.» in the aria-label", () => {
+    render(<Chart title="Omsetning" kind="bar" points={cut} onSelect={() => {}} />);
+    expect(screen.getByRole("button", { name: /^mai 2026 \(t\.o\.m\. 4\.\):/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^april 2026:/ })).toBeTruthy();
+  });
+  it("says it in the tip title", () => {
+    const { container } = render(<Chart title="Omsetning" kind="bar" points={cut} onSelect={() => {}} />);
+    fireEvent.focus(screen.getByRole("button", { name: /^mai 2026 \(t\.o\.m\. 4\.\):/ }));
+    fireEvent.mouseEnter(screen.getByRole("button", { name: /^mai 2026 \(t\.o\.m\. 4\.\):/ }));
+    expect(container.querySelector(".tip .strong")?.textContent).toBe("Mai 2026 (t.o.m. 4.)");
+  });
+  it("says it under the bar when there is room, and only for that month", () => {
+    const { container } = render(<Chart title="Omsetning" kind="bar" points={cut} onSelect={() => {}} />);
+    const labels = [...container.querySelectorAll("svg text")].map((t) => t.textContent);
+    expect(labels).toContain("mai (t.o.m. 4.)");
+    expect(labels.filter((t) => t?.includes("t.o.m."))).toHaveLength(1);
+  });
+  it("hands `through` to the app's table", () => {
+    window.history.replaceState(null, "", "/?tabell=t2");
+    render(<Chart title="Omsetning" kind="bar" points={cut} onSelect={() => {}} tableId="t2"
+      renderTable={(t) => <p>{t.points.at(-1)?.through}</p>} />);
+    expect(screen.getByText("2026-05-04")).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+  });
+});
+
 describe("YearChart, DetailChart, Treemap, Legend", () => {
   it("YearChart has a button per year and month with a value", () => {
     const years = [

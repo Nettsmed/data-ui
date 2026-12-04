@@ -5,7 +5,8 @@ import {
   Chart, ChartTableToggle, Chip, DetailChart, DetailLegend, KpiField, Legend, Sparkline, Treemap, YearChart, YearLegend,
   type ChartTableProps,
 } from "../src";
-import { kr, monthLong, percent, signed } from "../src/format";
+import { kr, percent, signed } from "../src/format";
+import { monthName } from "../src/tip";
 import "../styles/data-ui.css";
 import "./tokens.css";
 import {
@@ -20,7 +21,7 @@ function DemoTable({ points, selected, currentLabel, priorLabel }: ChartTablePro
       <tbody>
         {points.map((p) => (
           <tr key={p.month} aria-selected={p.month === selected}>
-            <td>{monthLong(p.month)}</td><td>{kr(p.value)}</td><td>{kr(p.previous)}</td>
+            <td>{monthName(p.month, p.through)}</td><td>{kr(p.value)}</td><td>{kr(p.previous)}</td>
             <td>{signed(p.change.amount)} ({percent(p.change.ratio)})</td>
           </tr>
         ))}

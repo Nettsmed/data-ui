@@ -4,9 +4,9 @@
 // Every month is a button that opens the drill-down; ← → move between months. Numbers come computed.
 // Hover/focus shows `.tip`; «Vis som tabell» (URL `tabell=`) hands the same points to the app's `renderTable`.
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { axis, kr, monthLong, monthShort, percent, period, signed } from "./format";
+import { axis, kr, monthShort, percent, period, signed } from "./format";
 import { axisTicks, balanceTicks } from "./ticks";
-import { monthTitle, tipStyle } from "./tip";
+import { monthName, monthTitle, tipStyle } from "./tip";
 import { useChartTable } from "./chart-table";
 import type { ChartPoint, RangeSummary } from "./types";
 
@@ -44,7 +44,7 @@ function PointTip({ point, current, prior, id, style }: {
 }) {
   return (
     <div className="tip" role="tooltip" id={id} style={style}>
-      <div className="strong" style={{ fontWeight: 600, marginBottom: 6 }}>{monthTitle(point.month)}</div>
+      <div className="strong" style={{ fontWeight: 600, marginBottom: 6 }}>{monthTitle(point.month, point.through)}</div>
       <div className="tip-row">
         <span className="k"><i className="sw cur" aria-hidden="true" />{current}</span>
         <span className="num strong">{kr(point.value)}</span>
@@ -341,6 +341,8 @@ function XLabels({ visible, g, selected }: { visible: ChartPoint[]; g: Geometry;
   const long = visible.length > 13;
   const every = long ? Math.max(3, Math.ceil(40 / g.band / 3) * 3) : Math.ceil(36 / g.band);
   const text = (q: ChartPoint, i: number) => {
+    // A month cut at a day says so under its bar when there is room (the tip, label and table always do).
+    if (q.through && !long && g.band >= 56) return `${monthShort(q.month)} (t.o.m. ${Number(q.through.slice(8, 10))}.)`;
     if (q.month === selected) return monthShort(q.month);
     const m = Number(q.month.slice(5, 7));
     if (!long) return i % every === 0 ? monthShort(q.month) : "";
@@ -365,7 +367,7 @@ function MonthButtons(p: PlotProps & {
 }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const label = (q: ChartPoint) =>
-    `${monthLong(q.month)}: ${kr(q.value)}, året før ${kr(q.previous)}, endring ${signed(q.change.amount)} kr ` +
+    `${monthName(q.month, q.through)}: ${kr(q.value)}, året før ${kr(q.previous)}, endring ${signed(q.change.amount)} kr ` +
     `(${percent(q.change.ratio)})`;
   const key = (i: number, e: React.KeyboardEvent) => {
     if (e.key === "Escape" && p.tip === i) { p.setHover(null); e.preventDefault(); return; }
