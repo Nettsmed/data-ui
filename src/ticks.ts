@@ -34,6 +34,6 @@ export function balanceTicks(values: number[]): number[] {
     .find((s) => s >= raw && Math.ceil(max / s) - Math.floor(min / s) + 1 <= 5)!;
   const ticks: number[] = [];
   for (let t = Math.floor(min / step) * step; t < max + step; t += step) ticks.push(t);
-  if (ticks.length < 2) return [ticks[0] - step, ticks[0], ticks[0] + step]; // flat: the line in the middle
+  if (ticks.length < 2) { const t = ticks[0] ?? 0; return [t - step, t, t + step]; } // flat: the line in the middle
   return ticks.at(-1)! < max ? [...ticks, ticks.at(-1)! + step] : ticks;
 }

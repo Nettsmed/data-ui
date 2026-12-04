@@ -38,7 +38,7 @@ export function YearChart({ title, kind, years, selected, onSelect, tableId, ren
   title: string;
   kind: "bar" | "line";
   years: YearSeries[];
-  selected?: string;
+  selected?: string | undefined;
   onSelect: (month: string) => void;
   tableId?: string;
   /** The app's table for the same series, shown when `?tabell=<tableId>` is set. */
@@ -54,11 +54,11 @@ export function YearChart({ title, kind, years, selected, onSelect, tableId, ren
 
 /** What `renderTable` gets from a year chart. */
 export type YearChartTableProps = {
-  title: string; years: YearSeries[]; selected?: string; onSelect: (month: string) => void;
+  title: string; years: YearSeries[]; selected?: string | undefined; onSelect: (month: string) => void;
 };
 
 function YearChartPlot({ title, kind, years, ticks, selected, onSelect }: {
-  title: string; kind: "bar" | "line"; years: YearSeries[]; ticks: number[]; selected?: string;
+  title: string; kind: "bar" | "line"; years: YearSeries[]; ticks: number[]; selected?: string | undefined;
   onSelect: (month: string) => void;
 }) {
   const max = ticks.at(-1) ?? 1;
@@ -81,19 +81,19 @@ function YearChartPlot({ title, kind, years, ticks, selected, onSelect }: {
   const unit = kind === "line" ? "hittil i året" : "";
   const point = (y: YearSeries, m: number) => {
     const v = y.values[m];
-    if (v === null) return null;
+    if (v === null || v === undefined) return null;
     const to = m + 1 === y.through && y.partial ? " (hittil)" : "";
     return `${monthLong(monthKey(y.year, m))}${to}: ${kr(v)}${unit ? ` ${unit}` : ""}`;
   };
   const lineTip = (m: number): YearTip => {
-    const name = monthLong(MONTH_KEYS[m]).replace(/ \d+$/, "");
+    const name = monthLong(MONTH_KEYS[m]!).replace(/ \d+$/, "");
     return {
       key: `m-${m}`,
       title: name.charAt(0).toUpperCase() + name.slice(1),
       index: m,
       rows: years.flatMap((y, yi) => {
         const v = y.values[m];
-        if (v === null) return [];
+        if (v === null || v === undefined) return [];
         return [{ form: yearForm(yi, n), label: String(y.year), value: v }];
       }),
     };
@@ -165,7 +165,7 @@ function YearChartPlot({ title, kind, years, ticks, selected, onSelect }: {
               <div key={m} className={years.some((y) => monthKey(y.year, m) === selected) ? "col sel" : "col"}>
                 {years.map((y, yi) => {
                   const v = y.values[m];
-                  if (v === null) return null;
+                  if (v === null || v === undefined) return null;
                   const i = bars.findIndex((b) => b.yi === yi && b.m === m);
                   const yv = top(v);
                   const label = point(y, m)!;

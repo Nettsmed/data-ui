@@ -51,7 +51,7 @@ export function cssRules(file: string): { selector: string; body: string; line: 
   const text = cssText(file, false);
   return [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => {
     const bodyAt = m.index! + m[0].indexOf("{") + 1;
-    return { selector: m[1].trim(), body: m[2], line: text.slice(0, bodyAt).split("\n").length };
+    return { selector: m[1]!.trim(), body: m[2] ?? "", line: text.slice(0, bodyAt).split("\n").length };
   });
 }
 
@@ -104,7 +104,7 @@ export function colorMixOffenders(file: string, tokens: string[] | null, without
       const token = /^var\((--[\w-]+)\)$/.exec(colour)?.[1];
       return !(colour === "transparent" || (token && (tokens === null || tokens.includes(token))));
     });
-    return bad ? [{ file, line: n, text: rows[n - 1].text }] : [];
+    return bad ? [{ file, line: n, text: rows[n - 1]!.text }] : [];
   });
 }
 
@@ -117,6 +117,6 @@ const globRe = (glob: string) => new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g
 export function allowed(h: Hit, entries: string[] = []): boolean {
   return entries.some((e) => {
     const at = /^(.*):(\d+)$/.exec(e);
-    return at ? globRe(at[1]).test(h.file) && Number(at[2]) === h.line : globRe(e).test(h.file);
+    return at ? globRe(at[1]!).test(h.file) && Number(at[2]) === h.line : globRe(e).test(h.file);
   });
 }

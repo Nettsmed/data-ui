@@ -32,7 +32,7 @@ export type KpiFieldProps = {
 
 const isElement = (c: ChipProps | ReactElement): c is ReactElement => "type" in c && "props" in c;
 
-function Foot({ chip, badge, week }: Pick<KpiFieldProps, "chip" | "badge" | "week">) {
+function Foot({ chip, badge, week }: { chip: KpiFieldProps["chip"]; badge: KpiFieldProps["badge"]; week: KpiFieldProps["week"] }) {
   if (!chip && !badge && !week) return null;
   return (
     <span className="kpi-foot">

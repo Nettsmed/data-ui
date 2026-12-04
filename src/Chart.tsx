@@ -14,7 +14,7 @@ type Props = {
   title: string;
   kind: "bar" | "line";
   points: ChartPoint[];
-  selected?: string;
+  selected?: string | undefined;
   onSelect: (month: string) => void;
   /** Series names in the tip and table heads (defaults match `Legend`). */
   currentLabel?: string;
@@ -29,12 +29,12 @@ type Props = {
    * What the visible months add up to, computed by the app (a chart adds nothing up). Absent: the zoom bar shows the
    * months and no sum.
    */
-  summarize?: (visible: ChartPoint[]) => RangeSummary;
+  summarize?: ((visible: ChartPoint[]) => RangeSummary) | undefined;
 };
 
 /** What `renderTable` gets: the chart's own points and labels, to be shown as the app's table. */
 export type ChartTableProps = {
-  title: string; points: ChartPoint[]; selected?: string; onSelect: (month: string) => void;
+  title: string; points: ChartPoint[]; selected?: string | undefined; onSelect: (month: string) => void;
   currentLabel: string; priorLabel: string;
 };
 
@@ -91,7 +91,7 @@ function useWidth() {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setWidth(Math.round(e.contentRect.width)));
+    const ro = new ResizeObserver(([e]) => { if (e) setWidth(Math.round(e.contentRect.width)); });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -118,9 +118,9 @@ function geometry(n: number, width: number, ticks: number[]): Geometry {
 }
 
 function ZoomChart(props: {
-  title: string; kind: "bar" | "line"; points: ChartPoint[]; selected?: string;
+  title: string; kind: "bar" | "line"; points: ChartPoint[]; selected?: string | undefined;
   onSelect: (month: string) => void; currentLabel: string; priorLabel: string; zoomable: boolean;
-  comparison: string | null; summarize?: (visible: ChartPoint[]) => RangeSummary;
+  comparison: string | null; summarize?: ((visible: ChartPoint[]) => RangeSummary) | undefined;
 }) {
   const { points, kind } = props;
   const zoomable = props.zoomable && points.length > 3;
@@ -144,7 +144,7 @@ function ZoomChart(props: {
 /** The range line over the plot: the months shown, what the app says they add up to, and «Vis alle» when zoomed. */
 function ZoomBar({ visible, zoomed, zoomable, comparison, summarize, reset }: {
   visible: ChartPoint[]; zoomed: boolean; zoomable: boolean; comparison: string | null;
-  summarize?: (visible: ChartPoint[]) => RangeSummary; reset: () => void;
+  summarize?: ((visible: ChartPoint[]) => RangeSummary) | undefined; reset: () => void;
 }) {
   if (visible.length === 0) return null;
   const s = summarize?.(visible);
@@ -156,7 +156,7 @@ function ZoomBar({ visible, zoomed, zoomable, comparison, summarize, reset }: {
       : `Sum ${kr(s.total)}`;
   return (
     <div className="zbar">
-      <span className="strong lbl">{period(s?.from ?? visible[0].month, s?.to ?? visible[visible.length - 1].month)}</span>
+      <span className="strong lbl">{period(s?.from ?? visible[0]!.month, s?.to ?? visible[visible.length - 1]!.month)}</span>
       {text && <span className="muted num">{text}</span>}
       <span className="spacer" />
       {zoomed
@@ -167,9 +167,9 @@ function ZoomBar({ visible, zoomed, zoomable, comparison, summarize, reset }: {
 }
 
 type PlotProps = {
-  title: string; kind: "bar" | "line"; visible: ChartPoint[]; ticks: number[]; selected?: string;
+  title: string; kind: "bar" | "line"; visible: ChartPoint[]; ticks: number[]; selected?: string | undefined;
   onSelect: (month: string) => void; currentLabel: string; priorLabel: string; zoomed: boolean;
-  zoom?: (from: number, to: number) => void; reset: () => void; comparison: string | null;
+  zoom?: ((from: number, to: number) => void) | undefined; reset: () => void; comparison: string | null;
 };
 
 function ZoomPlot(p: PlotProps) {
@@ -195,7 +195,7 @@ function ZoomPlot(p: PlotProps) {
       )}
       <MonthButtons {...p} g={g} tipDomId={tipDomId} tip={tip} setHover={setHover} clickBlocked={drag.blocked} />
       {tip !== null && (
-        <PointTip point={p.visible[tip]} current={p.currentLabel} prior={p.priorLabel} id={tipDomId}
+        <PointTip point={p.visible[tip]!} current={p.currentLabel} prior={p.priorLabel} id={tipDomId}
           style={narrow ? { position: "static", width: "auto", marginTop: 8 } : besideColumn(g, tip)} />
       )}
     </div>
@@ -268,7 +268,7 @@ function Grid({ ticks, g }: { ticks: number[]; g: Geometry }) {
 
 /** Highlight first, marks on top: a selected or hovered month never covers a bar or a line. */
 function Marks({ kind, visible, g, hover, selected, prior }: {
-  kind: "bar" | "line"; visible: ChartPoint[]; g: Geometry; hover: number | null; selected?: string; prior: boolean;
+  kind: "bar" | "line"; visible: ChartPoint[]; g: Geometry; hover: number | null; selected?: string | undefined; prior: boolean;
 }) {
   const sel = visible.findIndex((q) => q.month === selected);
   const band = (i: number, cls: string) => (
@@ -321,7 +321,7 @@ function Lines({ visible, g, hover, sel, prior }: {
     visible.map((q, i) => `${i ? "L" : "M"}${g.x(i)},${g.y(f(q))}`).join("");
   const cur = path((q) => q.value);
   const last = visible.length - 1;
-  const dot = (i: number) => <circle key={i} className="zdot" cx={g.x(i)} cy={g.y(visible[i].value)} r={5} />;
+  const dot = (i: number) => <circle key={i} className="zdot" cx={g.x(i)} cy={g.y(visible[i]!.value)} r={5} />;
   return (
     <g>
       {g.hasZero && <path className="zarea" d={`${cur}L${g.x(last)},${g.y(0)}L${g.x(0)},${g.y(0)}Z`} />}
@@ -329,15 +329,15 @@ function Lines({ visible, g, hover, sel, prior }: {
       <path className="zline" d={cur} />
       {sel >= 0 && dot(sel)}
       {hover !== null && hover !== sel && dot(hover)}
-      <text className="zend" x={g.x(last)} y={g.y(visible[last].value) - 10} textAnchor="end">
-        {kr(visible[last].value)}
+      <text className="zend" x={g.x(last)} y={g.y(visible[last]!.value) - 10} textAnchor="end">
+        {kr(visible[last]!.value)}
       </text>
     </g>
   );
 }
 
 /** Month labels that never collide: every month while there is room, otherwise every second or quarter. */
-function XLabels({ visible, g, selected }: { visible: ChartPoint[]; g: Geometry; selected?: string }) {
+function XLabels({ visible, g, selected }: { visible: ChartPoint[]; g: Geometry; selected?: string | undefined }) {
   const long = visible.length > 13;
   const every = long ? Math.max(3, Math.ceil(40 / g.band / 3) * 3) : Math.ceil(36 / g.band);
   const text = (q: ChartPoint, i: number) => {

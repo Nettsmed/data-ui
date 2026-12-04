@@ -5,6 +5,18 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-04
+
+### Fixed
+
+- The source type-checks under `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes`. Consumers ship a strict
+  tsconfig and type-check this package's TypeScript source (`transpilePackages`); v0.3.0 failed their `tsc` with 25
+  errors in `Chart`, `YearChart`, `KpiField`, `Sparkline`, `ticks` and `invariants/scan`. No behaviour change.
+
+### Added
+
+- `npm run typecheck:strict` (`tsconfig.strict.json`, `src` only), run in CI so the source stays strict-clean (TSK-22304).
+
 ## [0.3.0] - 2026-12-04
 
 ### Added
