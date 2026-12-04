@@ -69,6 +69,10 @@ its own tokens to the contract in its global CSS.
 
 Colour values exist only as tokens; the package CSS holds no hex, no gradients and no capitals by CSS.
 
+Two allowances, enforced by `test/colours.test.ts`: tints (chip and badge backgrounds, hover, shadows) are
+`color-mix()` of contract tokens over `transparent`, with no other colour argument; opaque surfaces (tooltip, KPI strip,
+halos) use the system colour `Canvas`, so a dark theme must set `color-scheme: dark`.
+
 Mapping example, `@nettsmed/plattform-ui` (`packages/ui/src/tokens.css`) to the contract. `--primary`, `--ink-*`,
 `--line*`, `--success` and `--warning` have the same names, so they pass through unchanged. The series and select
 tokens are the additions regnskapsanalyse already makes (`globals.css:14`):

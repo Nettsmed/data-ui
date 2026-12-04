@@ -10,10 +10,6 @@ const CONTRACT = [
 ];
 
 describe("data-ui.css", () => {
-  it("holds no hex, rgb/hsl/oklch literal or gradient", () => {
-    expect(code.match(/#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch)\(|gradient\(/g) ?? []).toEqual([]);
-  });
-
   it("defines no custom property", () => {
     expect(code.match(/(^|[;{\s])--[\w-]+\s*:/g) ?? []).toEqual([]);
   });
