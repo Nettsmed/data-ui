@@ -1,0 +1,48 @@
+{
+  "name": "@nettsmed/data-ui",
+  "version": "0.1.0",
+  "private": false,
+  "license": "UNLICENSED",
+  "description": "Charts, KPI fields and change chips for Nettsmed dashboards, on one token contract.",
+  "type": "module",
+  "files": [
+    "src",
+    "styles",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "demo": "vite demo --host 127.0.0.1 --port 5173",
+    "screenshots": "node demo/screenshots.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./format": {
+      "types": "./src/format.ts",
+      "default": "./src/format.ts"
+    },
+    "./data-ui.css": "./styles/data-ui.css",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "jsdom": "^26",
+    "playwright": "^1",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "^5",
+    "vite": "^7",
+    "vitest": "^3"
+  }
+}

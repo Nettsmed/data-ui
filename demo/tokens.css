@@ -1,0 +1,35 @@
+/* Demo only: one possible mapping onto the token contract (values of the regnskapsanalyse palette). */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --primary: #2F5D62;
+  --ink-strong: #1F2829; --ink: #434E4F; --ink-muted: #5B6869;
+  --line: #E4E7E7; --line-strong: #D3DADA;
+  --success: #15803D; --warning: #B45309;
+  --series-current: var(--primary); --series-prior-fill: #D5E3E3; --series-prior-line: #7D898A;
+  --series-older: #B5C7C9; --chart-select: #E5EEEE;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #7FC9C1;
+  --ink-strong: #F2F7F7; --ink: #B6C2C2; --ink-muted: #8FA1A3;
+  --line: #283334; --line-strong: #354243;
+  --success: #54D98C; --warning: #E9A55B;
+  --series-current: var(--primary); --series-prior-fill: #324C4E; --series-prior-line: #66787A;
+  --series-older: #456062; --chart-select: #1D3536;
+}
+
+/* Demo page layout */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; line-height: 20px; }
+.themes { display: grid; grid-template-columns: 1fr 1fr; }
+.theme { padding: 24px; background: Canvas; color: var(--ink); min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+
+@media (max-width: 1100px) { .themes { grid-template-columns: 1fr; } .theme { padding: 16px; } }
+.theme h1 { margin: 0; font-size: 22px; line-height: 28px; color: var(--ink-strong); }
+.theme h2 { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--ink-strong); }
+.theme section { min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
+.demo-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.demo-table td, .demo-table th { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+.demo-table th:first-child, .demo-table td:first-child { text-align: left; }
+.demo-table tr[aria-selected="true"] td { background: var(--chart-select); }

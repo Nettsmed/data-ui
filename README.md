@@ -1,2 +1,81 @@
-# data-ui
-Shared chart, KPI field and change chip components for Nettsmed dashboards (@nettsmed/data-ui)
+# @nettsmed/data-ui
+
+Charts, KPI fields and change chips for Nettsmed dashboards, on one token contract. One package so every app draws
+the same chart, the same field and the same change chip. Decision and API: [docs/adr/0001](docs/adr/0001-shared-data-ui-package.md).
+
+Components: `Chart`, `YearChart`, `DetailChart`, `Treemap`, `Sparkline`, `Chip`, `KpiField`, `Legend`
+(`YearLegend`, `DetailLegend`), and the `axisTicks`/`balanceTicks` geometry. Formatters: `@nettsmed/data-ui/format`.
+Only peer dependency: `react`. No Tailwind. Tables are out of scope.
+
+![Demo at 1440 px, light and dark](docs/screenshots/demo-1440.png)
+
+## Install
+
+```sh
+npm install github:Nettsmed/data-ui#v0.1.0
+```
+
+The package ships TypeScript source, like `@nettsmed/chat-widget`. In Next.js add it to `transpilePackages`:
+
+```ts
+// next.config.ts
+export default { transpilePackages: ["@nettsmed/data-ui"] };
+```
+
+```tsx
+import "@nettsmed/data-ui/data-ui.css"; // once, in the global CSS or the root layout
+import { Chart, Chip, KpiField, Sparkline } from "@nettsmed/data-ui";
+import { kr, signed } from "@nettsmed/data-ui/format";
+```
+
+## The rule
+
+**Components compute no business numbers.** Sums, changes, ratios and `direction` arrive as props from the app.
+`Chart` takes an optional `summarize(visible)` for the zoom sum (without it the zoom bar shows the months only).
+`Chip` takes `direction` as given: the arrow follows the sign, the colour follows `direction` (`--success` good,
+`--warning` bad, never danger). "Show as table" is a `renderTable` prop; the package imports no table.
+Amounts are in øre; the formatters write kroner.
+
+## Token contract
+
+`data-ui.css` reads these custom properties and defines none. Each repo maps its own tokens to them.
+
+| Token | Used for |
+|---|---|
+| `--primary` | current series, focus, selected state |
+| `--ink-strong`, `--ink`, `--ink-muted` | figures, labels, axis text |
+| `--line`, `--line-strong` | grid, hairlines, chip and field borders |
+| `--series-current`, `--series-prior-fill`, `--series-prior-line`, `--series-older` | series by age |
+| `--success`, `--warning` | change tone for good and bad |
+| `--chart-select` | highlighted month behind the series |
+
+Tints (chip and badge backgrounds, hover) are `color-mix()` of these tokens over transparent. Opaque surfaces (tooltip,
+KPI strip) use the system colour `Canvas`, so set `color-scheme: dark` on the dark theme.
+
+Mapping example (`@nettsmed/plattform-ui` tokens already use the same names for the first six rows):
+
+```css
+:root {
+  --series-current: var(--primary);
+  --series-prior-fill: var(--line-strong);
+  --series-prior-line: var(--line-control);
+  --series-older: var(--line-strong);
+  --chart-select: var(--primary-soft);
+}
+```
+
+A full light and dark mapping is in [demo/tokens.css](demo/tokens.css).
+
+## Demo and development
+
+```sh
+npm ci
+npm run demo         # http://127.0.0.1:5173, every variant in light and dark
+npm test             # vitest (jsdom): components, ticks, format, design rules, CSS contract
+npx tsc --noEmit
+npm run screenshots  # docs/screenshots/ at 1440 and 390 px (needs: npx playwright install chromium)
+```
+
+## Release
+
+SemVer and Keep a Changelog. Tag `vX.Y.Z` only after merge. Consumers pin a tag.
