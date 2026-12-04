@@ -1,0 +1,4 @@
+:root { --primary: #1f6f5c; --ink: #1a2223; --line: #d8dede; --success: #1a7f4b; --warning: #b45309; --danger: #b42318; }
+.kpis { display: grid; gap: 8px; border: 1px solid var(--line); color: var(--ink); }
+.field-error { color: var(--danger); }
+@media (max-width: 640px) { .kpis { grid-template-columns: 1fr; } }

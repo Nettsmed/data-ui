@@ -1,0 +1,2 @@
+:root { --success: #1a7f4b; --danger: #b42318; }
+.chip.bad { color: var(--danger); }

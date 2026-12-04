@@ -12,7 +12,7 @@ Only peer dependency: `react`. No Tailwind. Tables are out of scope.
 ## Install
 
 ```sh
-npm install github:Nettsmed/data-ui#v0.1.0
+npm install github:Nettsmed/data-ui#v0.2.0
 ```
 
 The package ships TypeScript source, like `@nettsmed/chat-widget`. In Next.js add it to `transpilePackages`:
@@ -66,12 +66,29 @@ Mapping example (`@nettsmed/plattform-ui` tokens already use the same names for 
 
 A full light and dark mapping is in [demo/tokens.css](demo/tokens.css).
 
+## Design invariants
+
+`@nettsmed/data-ui/invariants` exports `designInvariants(config)` for vitest. It registers seven tests (charts, change chip,
+change tone, danger, number format, colours, KPI comparison); each fails with `file:line`. Paste
+[AGENTS-block.md](AGENTS-block.md) under `### Design invariants` in the repo's `AGENTS.md`, and wire the test:
+
+```ts
+// test/design.test.ts
+import { designInvariants } from "@nettsmed/data-ui/invariants";
+
+designInvariants({ ui: ["src/components", "src/app"], css: "src/app/globals.css", format: "src/components/format.ts" });
+```
+
+`allow` takes file globs or `file:line` per rule id for code that has not migrated yet; keep it short and say why in the PR.
+The package proves its own rules: `fixtures/bad/<rule>` must fail that rule and `fixtures/clean` must pass all seven
+(`test/invariants.test.ts`). `checkInvariants(config)` returns the findings without registering tests.
+
 ## Demo and development
 
 ```sh
 npm ci
 npm run demo         # http://127.0.0.1:5173, every variant in light and dark
-npm test             # vitest (jsdom): components, ticks, format, design rules, CSS contract
+npm test             # vitest (jsdom): components, ticks, format, design rules, invariants and their fixtures, CSS contract
 npx tsc --noEmit
 npm run screenshots  # docs/screenshots/ at 1440 and 390 px (needs: npx playwright install chromium)
 ```
