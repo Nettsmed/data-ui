@@ -5,6 +5,20 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
+### Added
+
+- `ChartPoint.through?`: the date a month that is not over is cut at (year to date to the snapshot date), computed by
+  the app. `Chart` labels that month «(t.o.m. 4.)» in the tip title, the `aria-label` and the table (via
+  `renderTable`'s `points`), and under its bar when there is room. Catch-up with regnskapsanalyse #64 (TSK-22304).
+- `monthName(month, through?)` in `tip.ts`; `monthTitle` takes the same optional `through`.
+
+### Fixed
+
+- `peerDependencies.vitest` widened to `^3 || ^4 || ^5` (still optional): installing into a repo on vitest 4 or 5 no
+  longer fails with ERESOLVE.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

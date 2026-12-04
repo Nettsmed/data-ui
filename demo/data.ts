@@ -23,7 +23,9 @@ const bankLast = [640, 655, 690, 700, 720, 770, 790, 800, 830, 870, 900, 940];
 const toPoints = (a: number[], b: number[]): ChartPoint[] =>
   a.map((v, i) => ({ month: MONTHS[i], value: kr(v), previous: kr(b[i]), change: change(kr(v), kr(b[i])) }));
 
-export const revenuePoints = toPoints(revenue, lastYear);
+/** The last month is cut at the snapshot date (year to date), as the app hands it over. */
+export const revenuePoints = toPoints(revenue, lastYear).map((p, i, all) =>
+  i === all.length - 1 ? { ...p, through: "2026-12-04" } : p);
 export const resultPoints = toPoints(result, resultLast);
 export const bankPoints = toPoints(bank, bankLast);
 

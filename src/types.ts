@@ -9,6 +9,8 @@ export type Direction = "good" | "bad" | "neutral";
 
 export type ChartPoint = {
   month: string; value: number; previous: number; change: { amount: number; ratio: number | null };
+  /** The date a month that is not over is cut at (the snapshot date), computed by the app; the month is then labelled «t.o.m. 4.». */
+  through?: string;
 };
 
 /** What a dragged chart range adds up to (DESIGN.md § Chart, zoom), computed by the app and handed to `Chart`. */
