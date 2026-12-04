@@ -23,7 +23,7 @@ describe("components compute no business numbers (ADR 0001)", () => {
 
   it("the sum comes from the `summarize` prop: Chart calls it and imports nothing from an app", () => {
     const chart = read("src/Chart.tsx");
-    expect(chart).toMatch(/summarize\?: \(visible: ChartPoint\[\]\) => RangeSummary/);
+    expect(chart).toMatch(/summarize\?: \(?\(visible: ChartPoint\[\]\) => RangeSummary/);
     expect(chart).toMatch(/summarize\?\.\(visible\)/);
     expect(hits("src/Chart.tsx", chart, /rangeSummary\(/)).toEqual([]);
     for (const f of src) expect(hits(f, read(f), /from\s+["'](@\/|\.\.\/)/)).toEqual([]);

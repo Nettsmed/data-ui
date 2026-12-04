@@ -1,6 +1,6 @@
 {
   "name": "@nettsmed/data-ui",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": false,
   "license": "UNLICENSED",
   "description": "Charts, KPI fields and change chips for Nettsmed dashboards, on one token contract.",
@@ -13,6 +13,7 @@
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "typecheck:strict": "tsc -p tsconfig.strict.json --noEmit",
     "test": "vitest run",
     "demo": "vite demo --host 127.0.0.1 --port 5173",
     "screenshots": "node demo/screenshots.mjs"

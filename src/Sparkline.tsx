@@ -37,7 +37,7 @@ export function Sparkline({ values, kind }: { values: number[]; kind: "bar" | "l
   return (
     <svg className="spark" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       <polyline points={values.map((v, i) => `${x(i)},${y(v)}`).join(" ")} />
-      <circle cx={x(last)} cy={y(values[last])} r={2.5} />
+      <circle cx={x(last)} cy={y(values[last]!)} r={2.5} />
     </svg>
   );
 }
