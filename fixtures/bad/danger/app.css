@@ -1,0 +1,2 @@
+:root { --danger: #b42318; }
+.balance.negative { color: var(--danger); }

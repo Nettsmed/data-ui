@@ -3,6 +3,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { designInvariants } from "../src/invariants";
 
 const read = (f: string) => readFileSync(f, "utf8");
 const src = readdirSync("src").filter((f) => /\.tsx?$/.test(f)).map((f) => join("src", f));
@@ -86,4 +87,16 @@ describe("field rules", () => {
     expect(hits("src/KpiField.tsx", field, /className=\{?["'`](chip|delta)\b/)).toEqual([]);
     expect(hits("styles/data-ui.css", css, /\.delta\b/)).toEqual([]);
   });
+});
+
+// The seven shared design rules (ADR 0001 § Shared invariants) on this package's own components and stylesheet.
+// The allow list is the package itself: the files that implement the charts and the chip the rules tell others to use.
+designInvariants({
+  ui: src,
+  css: "styles/data-ui.css",
+  format: "src/format.ts",
+  allow: {
+    charts: ["src/Chart.tsx", "src/YearChart.tsx", "src/DetailChart.tsx", "src/Sparkline.tsx"],
+    "change-chip": ["src/Chip.tsx", "styles/data-ui.css"],
+  },
 });

@@ -10,7 +10,8 @@
 - **No colour literals in `src`** (and none in `styles/data-ui.css`): colours exist only as the tokens of the contract.
   Only `color-mix()` of contract tokens and the system colour `Canvas` are allowed. Enforced by
   `test/colours.test.ts`, which scans `src/**/*.ts(x)` and the stylesheet.
-- **`react` is the only peer dependency.** No Tailwind, no table, no other runtime import.
+- **`react` is the only peer dependency of the components.** No Tailwind, no table, no other runtime import.
+  `src/invariants/` is test-only (vitest, optional peer; `fixtures/bad/*` must keep failing: `test/invariants.test.ts`).
 - A change is toned `success` (good) or `warning` (bad), never danger; arrow and sign always show.
 
 ## Work
