@@ -1,6 +1,8 @@
 // The seven design rules (ADR 0001 § Shared invariants). Each rule returns the places that break it.
 import { existsSync } from "node:fs";
-import { colorMixOffenders, cssRules, hits, literalOffenders, rel, tsFiles, type Hit } from "./scan";
+import {
+  colorMixOffenders, cssRules, hits, lines, literalOffenders, missingPaths, rel, tsFiles, type Hit,
+} from "./scan";
 
 export type RuleConfig = { ui: string[]; css: string; format: string };
 export const RULE_IDS = [
@@ -26,28 +28,39 @@ const ERROR_CONTEXT = /role=["']alert["']|\berr(or)?\b/i;
 const FORMATTING = /toLocaleString|Intl\.NumberFormat|\.toFixed\(|toPrecision\(/;
 const UPPERCASE = /\btextTransform\b|(?<=[\s"'`])uppercase(?=[\s"'`])/;
 
-/** The `<KpiField …/>` elements of a file: text from `<KpiField` to the `>` that closes the tag (braces balanced). */
-function kpiFields(file: string): Hit[] {
-  const raw = hits(file, /./).map((h) => h.text);
-  const text = raw.join("\n");
+/**
+ * The `<KpiField …>` tags of a file. `text` runs to the `>` that closes the tag; `top` is what the tag itself says:
+ * attribute names at brace depth 0, strings and `{…}` values emptied, a spread written `{...x}` kept as «...».
+ * A `>` inside a string or braces does not end the tag, and a prop nested in `chip={<Chip …/>}` is not the field's.
+ */
+function kpiFields(file: string): { hit: Hit; top: string }[] {
+  const text = lines(file).map((l) => l.text).join("\n");
   return [...text.matchAll(/<KpiField\b/g)].map((m) => {
     let depth = 0;
+    let top = "";
     let i = m.index! + m[0].length;
     for (; i < text.length; i++) {
-      if (text[i] === "{") depth++;
-      else if (text[i] === "}") depth--;
-      else if (text[i] === ">" && depth === 0) break;
+      const ch = text[i];
+      if (ch === '"' || ch === "'" || ch === "`") {
+        for (i++; i < text.length && text[i] !== ch; i++) if (text[i] === "\\") i++;
+      } else if (ch === "{") {
+        if (depth === 0 && text.startsWith("{...", i)) top += " ...";
+        depth++;
+      } else if (ch === "}") depth--;
+      else if (ch === ">" && depth === 0) break;
+      else if (depth === 0) top += ch;
     }
-    return { file, line: text.slice(0, m.index).split("\n").length, text: text.slice(m.index, i + 1) };
+    const line = text.slice(0, m.index).split("\n").length;
+    return { hit: { file, line, text: text.slice(m.index, i + 1) }, top };
   });
 }
 
-/** The element sets the prop, or spreads props from somewhere we cannot see. */
-const has = (element: string, prop: string) => new RegExp(`\\b${prop}=|\\{\\.\\.\\.`).test(element);
+/** The tag sets the prop itself, or spreads props onto the field from somewhere we cannot see. */
+const has = (top: string, prop: string) => top.includes(`${prop}=`) || top.includes(" ...");
 
 const missingComparison = (c: RuleConfig): Hit[] => uiFiles(c).flatMap(kpiFields)
-  .filter((h) => !(has(h.text, "when") && has(h.text, "chip")))
-  .map((h) => ({ ...h, text: `<KpiField> lacks period or comparison: ${h.text.replace(/\s+/g, " ")}` }));
+  .filter(({ top }) => !(has(top, "when") && has(top, "chip")))
+  .map(({ hit }) => ({ ...hit, text: `<KpiField> lacks period or comparison: ${hit.text.replace(/\s+/g, " ")}` }));
 
 const dangerOutsideErrors = (c: RuleConfig): Hit[] => [
   ...cssRules(c.css).filter((r) => /var\(--danger/.test(r.body) && !/^:root|^\[data-theme|^html/.test(r.selector))
@@ -73,7 +86,7 @@ const numbers = (c: RuleConfig): Hit[] => existsSync(c.format)
   ? uiFiles(c).filter((f) => f !== rel(c.format)).flatMap((f) => hits(f, FORMATTING))
   : [{ file: rel(c.format), line: 0, text: "format file does not exist: set `format` to the repo's formatter" }];
 
-export const RULES: Rule[] = [
+const rules: Rule[] = [
   { id: "charts", title: "only @nettsmed/data-ui draws charts", find: (c) => inUi(c, CHART) },
   { id: "change-chip", title: "a change is shown only by Chip",
     find: (c) => [...inUi(c, OWN_CHANGE), ...inUi(c, OWN_PILL).filter((h) => CHANGE_WORD.test(h.text)),
@@ -86,3 +99,6 @@ export const RULES: Rule[] = [
   { id: "kpi-comparison", title: "every KPI field has period and comparison, or «Ingen sammenligning valgt»",
     find: (c) => [...missingComparison(c), ...inUi(c, /className=\{?["'`]kpi(?![\w-])/)] },
 ];
+
+/** Every rule also reports a configured `ui` path that does not exist. */
+export const RULES: Rule[] = rules.map((r) => ({ ...r, find: (c) => [...missingPaths(c.ui), ...r.find(c)] }));

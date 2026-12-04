@@ -19,12 +19,19 @@ export function tsFiles(path: string): string[] {
     e.isDirectory() ? tsFiles(join(path, e.name)) : /\.tsx?$/.test(e.name) ? [rel(join(path, e.name))] : []);
 }
 
+/** One hit per configured path that does not exist: a typo must not read as «nothing to scan, all clear». */
+export const missingPaths = (paths: string[]): Hit[] => paths.filter((p) => !existsSync(p))
+  .map((p) => ({ file: rel(p), line: 0, text: `ui path does not exist: ${p}` }));
+
 const blank = (s: string) => s.replace(/[^\n]/g, " ");
 
 /** CSS with comments blanked and, optionally, custom-property declarations blanked (tokens are where values live). */
 export function cssText(file: string, withoutTokens: boolean): string {
   const text = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, blank);
-  return withoutTokens ? text.replace(/--[\w-]+\s*:[^;}]*/g, blank) : text;
+  // Only a declaration inside a block (after `{`, `;` or at a line start) is a custom property: `.a--b:hover` is not.
+  return withoutTokens
+    ? text.replace(/(^|[{;])(\s*)(--[\w-]+\s*:[^;{}]*)/gm, (_, a: string, b: string, d: string) => a + b + blank(d))
+    : text;
 }
 
 /** Code lines of a file. Whole-line comments in TypeScript are prose and read as empty (line numbers are kept). */

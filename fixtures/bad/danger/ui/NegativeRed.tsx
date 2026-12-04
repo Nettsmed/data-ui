@@ -1,3 +1,1 @@
-export function Balance({ value, text }: { value: number; text: string }) {
-  return <span className={value < 0 ? "text-danger" : ""}>{text}</span>;
-}
+export const Neg = (v: number) => <span className={v < 0 ? "text-danger" : ""} />;

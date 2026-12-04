@@ -9,7 +9,7 @@
 // Paths are relative to the working directory (the repo root under `vitest run`). Every failure reads «file:line».
 import { describe, expect, it } from "vitest";
 import { RULE_IDS, RULES, type RuleConfig, type RuleId } from "./rules";
-import { allowed, show, type Hit } from "./scan";
+import { allowed, rel, show, type Hit } from "./scan";
 
 export { RULE_IDS, type RuleId };
 export type InvariantsConfig = RuleConfig & {
@@ -19,8 +19,10 @@ export type InvariantsConfig = RuleConfig & {
 
 /** What breaks each rule, without registering tests (the package runs this against its fixtures). */
 export function checkInvariants(config: InvariantsConfig): Record<RuleId, Hit[]> {
+  // `./src/app/globals.css` and `src/app/globals.css` are the same file: one Hit.file, so allow entries match.
+  const c = { ...config, ui: config.ui.map(rel), css: rel(config.css), format: rel(config.format) };
   return Object.fromEntries(RULES.map((r) =>
-    [r.id, r.find(config).filter((h) => !allowed(h, config.allow?.[r.id]))])) as Record<RuleId, Hit[]>;
+    [r.id, r.find(c).filter((h) => !allowed(h, config.allow?.[r.id]))])) as Record<RuleId, Hit[]>;
 }
 
 /** Register one test per rule. Call it once from the repo's `test/design.test.ts`. */

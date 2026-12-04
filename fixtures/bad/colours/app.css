@@ -1,1 +1,9 @@
-.hero { background: linear-gradient(red, blue); text-transform: uppercase; border: 1px solid rgb(0, 0, 0); }
+:root { --primary: #1f6f5c; }
+.a { background: linear-gradient(0deg, var(--primary), var(--primary)); }
+.b { border-color: #f00; }
+.c { color: rgb(0, 0, 0); }
+.d { text-transform: uppercase; }
+.e { color:red; }
+.f { border: 1px solid blue; }
+.card--on:hover { color: #f00 }
+.g { background: color-mix(in srgb, currentColor 10%, transparent); }

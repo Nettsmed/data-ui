@@ -2,3 +2,7 @@
 .kpis { display: grid; gap: 8px; border: 1px solid var(--line); color: var(--ink); }
 .field-error { color: var(--danger); }
 @media (max-width: 640px) { .kpis { grid-template-columns: 1fr; } }
+.card--on:hover { color: var(--ink); }
+:root { --danger-soft: var(--danger); }
+[data-theme="dark"] { --danger-soft: var(--danger); }
+html { --danger-soft: var(--danger); }
