@@ -9,6 +9,7 @@ import { axis, countAxis } from "./format";
 import { axisTicks, countTicks } from "./ticks";
 import { useChartTable } from "./chart-table";
 import { useWidth } from "./use-width";
+import { bucketLabel, seriesClass } from "./series";
 import type { ListPoint } from "./types";
 
 /** What the values count: `kr` = øre (axis in k/mill), `count` = rows (whole-number axis). */
@@ -37,9 +38,6 @@ export type ListChartTableProps = {
   title: string; points: ListPoint[]; series: string[]; format: (n: number) => string; selected?: string | undefined;
   onSelect?: ((key: string, label: string) => void) | undefined;
 };
-
-/** The class that gives series `i` its colour (`--ls`); six token colours, then they repeat. */
-export const seriesClass = (i: number) => `ls${i % 6}`;
 
 export function ListChart(props: ListChartProps) {
   const { title, points, series, format, selected, onSelect, tableId, renderTable } = props;
@@ -284,13 +282,6 @@ function ListTip({ point, series, format, id, select, style }: {
       {select && <div className="tip-foot"><span className="kbd">↵</span>Filtrer listen</div>}
     </div>
   );
-}
-
-/** The accessible name of a bucket: its label, the total and each series, as the app formatted them. */
-export function bucketLabel(q: ListPoint, series: string[], format: (n: number) => string): string {
-  if (q.empty) return `${q.label}: ingen rader`;
-  const parts = series.length > 1 ? `, ${series.map((name) => `${name} ${format(q.values[name] ?? 0)}`).join(", ")}` : "";
-  return `${q.label}: ${format(q.total)}${parts}`;
 }
 
 /** One button per bucket over the plot: click/↵/Space selects, ← → move, hover/focus shows the tip. */

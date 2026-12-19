@@ -39,7 +39,9 @@ Amounts are in øre; the formatters write kroner.
 `ListChart` draws a list's buckets (a status, an ordning, a lokallag, a month) as stacked bars or lines. The app hands
 in each point's `values` per series and its `total`, folds the tail into an «Andre» point itself (`folded: true`) and
 formats with its own `format(n)`; the chart never folds, sums or sorts. Each bucket is a button, and `onSelect(key,
-label)` is where the app turns a pressed bar into its list's filter.
+label)` is where the app turns a pressed bar into its list's filter. The bar is drawn from `values` and labelled with
+`total`, so the two must agree. Series take six colours from the contract (`ls0`–`ls5`, then they repeat); keep
+`--series-older` and `--series-prior-fill` distinct if a chart has more than four series.
 
 ![ListChart at 1440 px, light](docs/screenshots/listchart-1440-light.png)
 

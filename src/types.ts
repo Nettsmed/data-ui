@@ -32,7 +32,8 @@ export type Tile = { key: string; name: string; net: number; share: number; x: n
 /**
  * One x-axis bucket of `ListChart` (a status, an ordning, a lokallag, a month). Every figure is the app's: `values` per
  * colour series, `total` the number shown over the bar. «Andre» is an ordinary point the app folds (`folded: true`);
- * `empty` marks a bucket with no rows, drawn as a gap. The package never folds, sums or sorts.
+ * `empty` marks a bucket with no rows, drawn as a gap. The package never folds, sums or sorts. The bar is drawn from
+ * `values` and labelled with `total`, so hand in values that add up to the total.
  */
 export type ListPoint = {
   key: string; label: string; values: Record<string, number>; total: number; folded?: boolean; empty?: boolean;

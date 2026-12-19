@@ -2,8 +2,9 @@
 // Formatters are a separate entry: `@nettsmed/data-ui/format`. Styles: `@nettsmed/data-ui/data-ui.css`.
 export { Chart, type ChartTableProps } from "./Chart";
 export {
-  ListChart, bucketLabel, seriesClass, type ListChartProps, type ListChartTableProps, type ListUnit,
+  ListChart, type ListChartProps, type ListChartTableProps, type ListUnit,
 } from "./ListChart";
+export { bucketLabel, seriesClass } from "./series";
 export { YearChart, type YearChartTableProps } from "./YearChart";
 export { DetailChart } from "./DetailChart";
 export { Treemap } from "./Treemap";

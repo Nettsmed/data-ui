@@ -1,5 +1,5 @@
 // Legends in each chart's own series form (DESIGN.md § Chart): the comparison is a mark or line, not only a colour.
-import { seriesClass } from "./ListChart";
+import { seriesClass } from "./series";
 import type { YearSeries } from "./types";
 import { yearForm } from "./year-form";
 
