@@ -1,6 +1,7 @@
 // Demo data. This file plays the app: it is where sums, changes, ratios and directions are computed. The package
 // components receive the results as props and compute none of them.
-import type { ChartPoint, Change, DetailPoint, Direction, RangeSummary, Tile, YearSeries } from "../src";
+import type { ChartPoint, Change, DetailPoint, Direction, ListPoint, RangeSummary, Tile, YearSeries } from "../src";
+import { monthShort } from "../src/format";
 
 const kr = (n: number) => n * 100;
 const MONTHS = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`);
@@ -68,3 +69,27 @@ export const tiles: Tile[] = [
 ];
 
 export { kr as øre };
+
+// --- ListChart: the app's figures per bucket (what TK intern would hand over after its own SQL and fold). ---
+export const listSeries = ["Innvilget", "Til behandling", "Avslått"];
+export const byOrdning: ListPoint[] = [
+  { key: "frifond", label: "Frifond", values: { Innvilget: 48, "Til behandling": 9, Avslått: 6 }, total: 63 },
+  { key: "musiker", label: "Musikerstøtte", values: { Innvilget: 21, "Til behandling": 4, Avslått: 2 }, total: 27 },
+  { key: "tale", label: "Talestøtte", values: { Innvilget: 14, "Til behandling": 2, Avslått: 1 }, total: 17 },
+  { key: "oppstart", label: "Oppstartsstøtte", values: { Innvilget: 8, "Til behandling": 3 }, total: 11 },
+  { key: "andre", label: "Andre", values: { Innvilget: 5, "Til behandling": 1, Avslått: 1 }, total: 7, folded: true },
+];
+export const kronerByLokallag: ListPoint[] = [
+  ["echo", "Echo Kristiansand", 18_500_000], ["nw", "North Worship", 12_250_000], ["ung", "Ung i Bergen", 9_800_000],
+  ["sol", "Solstrand", 6_400_000], ["tro", "Tromsø Unge", 4_100_000], ["andre", "Andre (14)", 11_300_000],
+].map(([key, label, ore]) => ({
+  key: key as string, label: label as string, values: { Tildelt: ore as number }, total: ore as number,
+  ...(key === "andre" ? { folded: true } : {}),
+}));
+export const perMonth: ListPoint[] = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"].map((m, i) => {
+  const inn = [6, 4, 11, 14, 9, 7][i]!;
+  const beh = [2, 3, 2, 5, 4, 6][i]!;
+  const avs = [1, 0, 2, 2, 1, 0][i]!;
+  return { key: m, label: monthShort(m)!, values: { Innvilget: inn, "Til behandling": beh, Avslått: avs },
+    total: [9, 7, 15, 21, 14, 13][i]! };
+});

@@ -3,8 +3,8 @@
 Charts, KPI fields and change chips for Nettsmed dashboards, on one token contract. One package so every app draws
 the same chart, the same field and the same change chip. Decision and API: [docs/adr/0001](docs/adr/0001-shared-data-ui-package.md).
 
-Components: `Chart`, `YearChart`, `DetailChart`, `Treemap`, `Sparkline`, `Chip`, `KpiField`, `Legend`
-(`YearLegend`, `DetailLegend`), and the `axisTicks`/`balanceTicks` geometry. Formatters: `@nettsmed/data-ui/format`.
+Components: `Chart`, `ListChart`, `YearChart`, `DetailChart`, `Treemap`, `Sparkline`, `Chip`, `KpiField`, `Legend`
+(`YearLegend`, `DetailLegend`, `ListLegend`), and the `axisTicks`/`balanceTicks`/`countTicks` geometry. Formatters: `@nettsmed/data-ui/format`.
 Only peer dependency: `react`. No Tailwind. Tables are out of scope.
 
 ![Demo at 1440 px, light and dark](docs/screenshots/demo-1440.png)
@@ -12,7 +12,7 @@ Only peer dependency: `react`. No Tailwind. Tables are out of scope.
 ## Install
 
 ```sh
-npm install github:Nettsmed/data-ui#v0.2.0
+npm install github:Nettsmed/data-ui#v0.4.0
 ```
 
 The package ships TypeScript source, like `@nettsmed/chat-widget`. In Next.js add it to `transpilePackages`:
@@ -35,6 +35,13 @@ import { kr, signed } from "@nettsmed/data-ui/format";
 `Chip` takes `direction` as given: the arrow follows the sign, the colour follows `direction` (`--success` good,
 `--warning` bad, never danger). "Show as table" is a `renderTable` prop; the package imports no table.
 Amounts are in øre; the formatters write kroner.
+
+`ListChart` draws a list's buckets (a status, an ordning, a lokallag, a month) as stacked bars or lines. The app hands
+in each point's `values` per series and its `total`, folds the tail into an «Andre» point itself (`folded: true`) and
+formats with its own `format(n)`; the chart never folds, sums or sorts. Each bucket is a button, and `onSelect(key,
+label)` is where the app turns a pressed bar into its list's filter.
+
+![ListChart at 1440 px, light](docs/screenshots/listchart-1440-light.png)
 
 ## Token contract
 
@@ -90,7 +97,7 @@ npm ci
 npm run demo         # http://127.0.0.1:5173, every variant in light and dark
 npm test             # vitest (jsdom): components, ticks, format, design rules, invariants and their fixtures, CSS contract
 npx tsc --noEmit
-npm run screenshots  # docs/screenshots/ at 1440 and 390 px (needs: npx playwright install chromium)
+npm run screenshots  # docs/screenshots/ at 1440 and 390 px (needs: npx playwright install chromium, or CHROMIUM_PATH)
 ```
 
 ## Release

@@ -5,6 +5,26 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
+### Added
+
+- `ListChart`: a chart over a list's rows, with a categorical or time-bucket x axis (status, ordning, lokallag, month).
+  `kind: "bars"` stacks one colour per series, `kind: "line"` draws one line per series. Points are
+  `{ key, label, values, total, folded?, empty? }`: the app computes every figure, folds «Andre» itself (`folded`) and
+  marks buckets with no rows (`empty`); the chart never folds, sums or sorts, and the label over a bar is the given
+  `total`. Each bucket is a button (↵/Space selects, ← → move) that calls `onSelect(key, label)`; the selected bucket
+  is marked with `--chart-select`. `unit: "kr" | "count"` picks the axis; `format(n)` is the app's. «Vis som tabell»
+  via `tableId` and `renderTable` like `Chart`. Motion 200 ms, off under `prefers-reduced-motion` (AR-1167, TSK-22657).
+- `ListLegend`, `countTicks` (whole-number axis for counts), `countAxis` in `format`, the `ListPoint` type, and
+  `bucketLabel`/`seriesClass` for apps that draw their own table or legend in the same form.
+- Demo section and screenshots `docs/screenshots/listchart-{1440,390}-{light,dark}.png`. `npm run screenshots` takes
+  `CHROMIUM_PATH` for a preinstalled Chromium.
+
+### Changed
+
+- `useWidth` moved from `Chart.tsx` to `src/use-width.ts`, shared by `Chart` and `ListChart`. No behaviour change.
+
 ## [0.3.1] - 2026-12-04
 
 ### Fixed

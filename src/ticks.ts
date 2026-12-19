@@ -37,3 +37,19 @@ export function balanceTicks(values: number[]): number[] {
   if (ticks.length < 2) { const t = ticks[0] ?? 0; return [t - step, t, t + step]; } // flat: the line in the middle
   return ticks.at(-1)! < max ? [...ticks, ticks.at(-1)! + step] : ticks;
 }
+
+/**
+ * Y-axis for counts (rows in a list): whole-number steps, 2–4 ticks from 0 (or below it), never a fractional tick.
+ * An all-zero or empty list still gets the axis 0–1.
+ */
+export function countTicks(values: number[]): number[] {
+  const max = Math.max(1, ...values);
+  const min = Math.min(0, ...values);
+  const raw = (max - min) / 3;
+  const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10, 20, 25, 50, 100].map((f) => f * magnitude).filter(Number.isInteger)
+    .find((s) => s >= raw && Math.ceil(max / s) - Math.floor(min / s) + 1 <= 4) ?? 100 * magnitude;
+  const ticks: number[] = [];
+  for (let t = Math.floor(min / step) * step; t < max + step; t += step) ticks.push(t);
+  return ticks.at(-1)! < max ? [...ticks, ticks.at(-1)! + step] : ticks;
+}
