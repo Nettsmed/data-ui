@@ -1,4 +1,5 @@
 // Legends in each chart's own series form (DESIGN.md § Chart): the comparison is a mark or line, not only a colour.
+import { seriesClass } from "./series";
 import type { YearSeries } from "./types";
 import { yearForm } from "./year-form";
 
@@ -47,6 +48,17 @@ export function DetailLegend({ title, compare, period }: { title: string; compar
         <i className="sw" style={{ height: 0, borderTop: "1.5px solid var(--series-prior-line)" }} />Året før
       </span>
       <span><i className="sw" style={{ background: "var(--chart-select)" }} />{period}</span>
+    </span>
+  );
+}
+
+/** The legend for `ListChart`: one swatch per colour series, in the chart's stack order (a line for `kind="line"`). */
+export function ListLegend({ series, line }: { series: string[]; line?: boolean }) {
+  return (
+    <span className="legend" aria-hidden="true">
+      {series.map((name, i) => (
+        <span key={name}><i className={`sw lsw ${seriesClass(i)}${line ? " line" : ""}`} />{name}</span>
+      ))}
     </span>
   );
 }

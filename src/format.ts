@@ -32,6 +32,13 @@ export function axis(ore: number): string {
   return `${sign}${whole.format(abs)}`;
 }
 
+/** Axis label for a count (rows, søknader): whole numbers, 1 200 / 12k. */
+export function countAxis(n: number): string {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? MINUS : "";
+  return abs >= 10_000 ? `${sign}${whole.format(abs / 1_000)}k` : `${sign}${whole.format(abs)}`;
+}
+
 const MONTHS = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober",
   "november", "desember"];
 const SHORT = ["jan.", "feb.", "mars", "apr.", "mai", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "des."];

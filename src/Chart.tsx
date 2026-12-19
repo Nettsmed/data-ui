@@ -3,11 +3,12 @@
 // a mark across the bar (a grey line on line charts). The axis is derived here with `axisTicks`/`balanceTicks`.
 // Every month is a button that opens the drill-down; ← → move between months. Numbers come computed.
 // Hover/focus shows `.tip`; «Vis som tabell» (URL `tabell=`) hands the same points to the app's `renderTable`.
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { axis, kr, monthShort, percent, period, signed } from "./format";
 import { axisTicks, balanceTicks } from "./ticks";
 import { monthName, monthTitle, tipStyle } from "./tip";
 import { useChartTable } from "./chart-table";
+import { useWidth } from "./use-width";
 import type { ChartPoint, RangeSummary } from "./types";
 
 type Props = {
@@ -84,19 +85,6 @@ const PAD = { l: 64, r: 16, t: 14, b: 28 };
 const DRAG_PX = 8; // a press that moves further than this is a zoom drag, not a click
 const NARROW = 520; // under this width the tip sits under the plot
 const TIP_W = 228; // .tip width
-
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => { if (e) setWidth(Math.round(e.contentRect.width)); });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, width] as const;
-}
 
 type Geometry = {
   n: number; width: number; plotH: number; band: number; hasZero: boolean;

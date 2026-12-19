@@ -2,15 +2,16 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Chart, ChartTableToggle, Chip, DetailChart, DetailLegend, KpiField, Legend, Sparkline, Treemap, YearChart, YearLegend,
-  type ChartTableProps,
+  Chart, ChartTableToggle, Chip, DetailChart, DetailLegend, KpiField, Legend, ListChart, ListLegend, Sparkline, Treemap,
+  YearChart, YearLegend, type ChartTableProps, type ListChartTableProps,
 } from "../src";
 import { kr, percent, signed } from "../src/format";
 import { monthName } from "../src/tip";
 import "../styles/data-ui.css";
 import "./tokens.css";
 import {
-  bankPoints, change, cumulativeYears, detail, direction, revenuePoints, resultPoints, summarizer, tiles, years,
+  bankPoints, byOrdning, change, cumulativeYears, detail, direction, kronerByLokallag, listSeries, perMonth, revenuePoints,
+  resultPoints, summarizer, tiles, years,
 } from "./data";
 
 /** The app's own table, handed to `Chart` as `renderTable` (the package imports no table). */
@@ -94,6 +95,53 @@ function Charts() {
   );
 }
 
+const count = (n: number) => `${n} ${n === 1 ? "søknad" : "søknader"}`;
+
+/** The app's table for a ListChart, handed over as `renderTable`. */
+function ListTable({ points, series, format, selected }: ListChartTableProps) {
+  return (
+    <table className="demo-table">
+      <thead><tr><th>Gruppe</th>{series.map((s) => <th key={s}>{s}</th>)}<th>Totalt</th></tr></thead>
+      <tbody>
+        {points.map((p) => (
+          <tr key={p.key} aria-selected={p.key === selected}>
+            <td>{p.label}</td>{series.map((s) => <td key={s}>{format(p.values[s] ?? 0)}</td>)}<td>{format(p.total)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function ListCharts() {
+  const [selected, setSelected] = useState<string | undefined>("musiker");
+  const [lag, setLag] = useState<string | undefined>();
+  const toggle = (set: (k: string | undefined) => void, cur: string | undefined) => (key: string) =>
+    set(cur === key ? undefined : key);
+  return (
+    <div className="list-demo">
+      <section>
+        <h2>ListChart, stacked bars per ordning («Andre» folded by the app, show as table)</h2>
+        <div className="row"><ListLegend series={listSeries} /><ChartTableToggle id="demo-list" /></div>
+        <ListChart title="Søknader per ordning" points={byOrdning} series={listSeries} kind="bars" unit="count"
+          format={count} selected={selected} onSelect={toggle(setSelected, selected)} tableId="demo-list"
+          renderTable={(t) => <ListTable {...t} />} />
+      </section>
+      <section>
+        <h2>ListChart, kroner per lokallag (one series, sums from the app's SQL)</h2>
+        <ListChart title="Tildelt per lokallag" points={kronerByLokallag} series={["Tildelt"]} kind="bars" unit="kr"
+          format={kr} selected={lag} onSelect={toggle(setLag, lag)} />
+      </section>
+      <section>
+        <h2>ListChart, line per month</h2>
+        <div className="row"><ListLegend series={listSeries} line /></div>
+        <ListChart title="Søknader per måned" points={perMonth} series={listSeries} kind="line" unit="count"
+          format={count} onSelect={() => {}} />
+      </section>
+    </div>
+  );
+}
+
 function MoreCharts() {
   const [, setSelected] = useState("");
   return (
@@ -149,6 +197,7 @@ function Showcase({ theme }: { theme: "light" | "dark" }) {
       <h1>@nettsmed/data-ui, {theme === "light" ? "lyst" : "mørkt"}</h1>
       <section><h2>KpiField</h2><Fields /></section>
       <Chips />
+      <ListCharts />
       <Charts />
       <MoreCharts />
     </div>

@@ -177,6 +177,36 @@
 .zcol { height: 100%; cursor: pointer; border: 0; background: none; padding: 0; border-radius: 4px; }
 .zcol:focus-visible { outline-offset: -2px; }
 
+/* --- ListChart (DESIGN.md § Chart, lists): stacked series ls0–ls5 over buckets --- */
+.sw.lsw.ls0, .lseg.ls0, .ldot.ls0 { background: var(--series-current); fill: var(--series-current); }
+.lline.ls0 { stroke: var(--series-current); }
+.sw.lsw.ls1, .lseg.ls1, .ldot.ls1 { background: var(--series-older); fill: var(--series-older); }
+.lline.ls1 { stroke: var(--series-older); }
+.sw.lsw.ls2, .lseg.ls2, .ldot.ls2 { background: var(--series-prior-line); fill: var(--series-prior-line); }
+.lline.ls2 { stroke: var(--series-prior-line); }
+.sw.lsw.ls3, .lseg.ls3, .ldot.ls3 { background: color-mix(in srgb, var(--series-current) 50%, transparent); fill: color-mix(in srgb, var(--series-current) 50%, transparent); }
+.lline.ls3 { stroke: color-mix(in srgb, var(--series-current) 50%, transparent); }
+.sw.lsw.ls4, .lseg.ls4, .ldot.ls4 { background: var(--series-prior-fill); fill: var(--series-prior-fill); }
+.lline.ls4 { stroke: var(--series-prior-fill); }
+.sw.lsw.ls5, .lseg.ls5, .ldot.ls5 { background: color-mix(in srgb, var(--series-prior-line) 45%, transparent); fill: color-mix(in srgb, var(--series-prior-line) 45%, transparent); }
+.lline.ls5 { stroke: color-mix(in srgb, var(--series-prior-line) 45%, transparent); }
+.sw.lsw.line { height: 2px; border-radius: 0; }
+.lseg { stroke: Canvas; stroke-width: 1; }
+.lbar.folded .lseg { fill-opacity: 0.55; stroke-dasharray: 3 2; }
+.zplot svg text.ltotal { fill: var(--ink-strong); font-weight: 600; }
+.zplot svg text.folded { font-style: italic; }
+.lline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.ldot { stroke: Canvas; stroke-width: 2; }
+.zcol.static { cursor: default; }
+/* Motion 160–240 ms when the figures change (a filter, a new grouping); none under reduced motion. */
+.lseg, .zplot svg text.ltotal, .lline, .ldot, .lchart .zband {
+  transition: y 200ms cubic-bezier(.2, 0, 0, 1), height 200ms cubic-bezier(.2, 0, 0, 1), d 200ms cubic-bezier(.2, 0, 0, 1),
+    cy 200ms cubic-bezier(.2, 0, 0, 1), x 200ms cubic-bezier(.2, 0, 0, 1), fill-opacity 160ms linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lseg, .zplot svg text.ltotal, .lline, .ldot, .lchart .zband { transition: none; }
+}
+
 /* --- Treemap --- */
 .treemap { position: relative; width: 100%; margin: 8px 0 16px; }
 .treemap.wide { aspect-ratio: 3 / 1; }

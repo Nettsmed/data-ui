@@ -50,6 +50,20 @@ describe("components compute no business numbers (ADR 0001)", () => {
   });
 });
 
+describe("ListChart draws what it is given (AR-1167)", () => {
+  const list = read("src/ListChart.tsx");
+  it("shows the app's `total` and never makes one: no total assigned, no sort, no fold", () => {
+    expect(list).toMatch(/format\(q\.total\)/);
+    expect(list).toMatch(/format\(point\.total\)/);
+    expect(hits("src/ListChart.tsx", list, /\btotal\s*(\+?=[^=>]|:\s*[^;,}]*\+)|\.sort\(|\.toSorted\(|["'`]Andre["'`]/))
+      .toEqual([]);
+  });
+  it("its only running arithmetic is the stack geometry in `stack()`", () => {
+    const outside = list.replace(/function stack\([\s\S]*?\n\}\n/, "");
+    expect(hits("src/ListChart.tsx", outside, /\b(up|down|sum|acc)\s*(\+=|=\s*\w+\s*\+)/)).toEqual([]);
+  });
+});
+
 describe("chart rules", () => {
   it("a highlighted month never hides a series: highlight before the marks (§ Grafer)", () => {
     const chart = read("src/Chart.tsx");
@@ -96,7 +110,7 @@ designInvariants({
   css: "styles/data-ui.css",
   format: "src/format.ts",
   allow: {
-    charts: ["src/Chart.tsx", "src/YearChart.tsx", "src/DetailChart.tsx", "src/Sparkline.tsx"],
+    charts: ["src/Chart.tsx", "src/ListChart.tsx", "src/YearChart.tsx", "src/DetailChart.tsx", "src/Sparkline.tsx"],
     "change-chip": ["src/Chip.tsx", "styles/data-ui.css"],
   },
 });
