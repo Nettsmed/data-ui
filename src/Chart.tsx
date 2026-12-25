@@ -17,7 +17,7 @@ type Props = {
   points: ChartPoint[];
   selected?: string | undefined;
   onSelect: (month: string) => void;
-  /** Series names in the tip and table heads (defaults match `Legend`). */
+  /** Series names in the tip, the months' labels and table heads (defaults match `Legend`). */
   currentLabel?: string;
   /** Null: no comparison, so the plot, the tip and the labels show the month's own amount only. */
   priorLabel?: string | null;
@@ -37,7 +37,9 @@ type Props = {
 /** What `renderTable` gets: the chart's own points and labels, to be shown as the app's table. */
 export type ChartTableProps = {
   title: string; points: ChartPoint[]; selected?: string | undefined; onSelect: (month: string) => void;
-  currentLabel: string; priorLabel: string;
+  currentLabel: string;
+  /** Always a string: with `priorLabel={null}` it is «Året før», and the app leaves out its own prior and change columns. */
+  priorLabel: string;
 };
 
 /**
@@ -135,6 +137,9 @@ function ZoomChart(props: {
   );
 }
 
+/** A comparison's name inside a sentence: «Forrige periode» → «forrige periode». */
+const inSentence = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
+
 /** The range line over the plot: the months shown, what the app says they add up to, and «Vis alle» when zoomed. */
 function ZoomBar({ visible, zoomed, zoomable, comparison, summarize, reset }: {
   visible: ChartPoint[]; zoomed: boolean; zoomable: boolean; comparison: string | null;
@@ -142,7 +147,7 @@ function ZoomBar({ visible, zoomed, zoomable, comparison, summarize, reset }: {
 }) {
   if (visible.length === 0) return null;
   const s = summarize?.(visible);
-  const against = comparison && comparison.charAt(0).toLowerCase() + comparison.slice(1);
+  const against = comparison && inSentence(comparison);
   const text = !s ? null : !s.flow
     ? `Fra ${kr(s.first)} til ${kr(s.last)} · ${signed(s.change.amount)} kr`
     : against
@@ -363,7 +368,8 @@ function MonthButtons(p: PlotProps & {
   const label = (q: ChartPoint) => {
     const own = `${monthName(q.month, q.through)}: ${kr(q.value)}`;
     if (p.comparison === null) return own;
-    return `${own}, året før ${kr(q.previous)}, endring ${signed(q.change.amount)} kr (${percent(q.change.ratio)})`;
+    return `${own}, ${inSentence(p.comparison)} ${kr(q.previous)}, endring ${signed(q.change.amount)} kr ` +
+      `(${percent(q.change.ratio)})`;
   };
   const key = (i: number, e: React.KeyboardEvent) => {
     if (e.key === "Escape" && p.tip === i) { p.setHover(null); e.preventDefault(); return; }
