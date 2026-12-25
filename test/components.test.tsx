@@ -143,6 +143,58 @@ describe("Chart, a month cut at a day", () => {
   });
 });
 
+describe("Chart, without a comparison (`priorLabel` null)", () => {
+  // What an app hands over when nothing is compared: `previous` 0 and the whole month as change. Neither is a figure.
+  const alone: ChartPoint[] = points.map((p) => ({ ...p, previous: 0, change: { amount: p.value, ratio: null } }));
+  const months = () => screen.getAllByRole("button", { name: /2026/ });
+  const tipRows = (c: HTMLElement) => [...c.querySelectorAll(".tip .tip-row")].map((r) => r.textContent);
+
+  for (const kind of ["bar", "line"] as const) {
+    it(`${kind}: the label is the month and its amount only`, () => {
+      render(<Chart title="Omsetning" kind={kind} points={alone} onSelect={() => {}} priorLabel={null} />);
+      expect(months().map((b) => b.getAttribute("aria-label"))).toEqual([
+        "januar 2026: 100\u00A0kr", "februar 2026: 110\u00A0kr", "mars 2026: 120\u00A0kr", "april 2026: 130\u00A0kr",
+        "mai 2026: 140\u00A0kr",
+      ]);
+    });
+    for (const [how, show] of [["pointer", fireEvent.mouseEnter], ["keyboard focus", fireEvent.focus]] as const) {
+      it(`${kind}: the tip by ${how} is the month and its amount only`, () => {
+        const { container } = render(<Chart title="Omsetning" kind={kind} points={alone} onSelect={() => {}}
+          currentLabel="2026" priorLabel={null} />);
+        show(months()[2]);
+        expect(container.querySelector(".tip .strong")?.textContent).toBe("Mars 2026");
+        expect(tipRows(container)).toEqual(["2026120\u00A0kr"]);
+        expect(container.querySelector(".tip")?.textContent).not.toMatch(/året før|endring/i);
+      });
+    }
+  }
+  it("keeps the day a cut month ends at", () => {
+    const cut = alone.map((p, i) => (i === 4 ? { ...p, through: "2026-05-04" } : p));
+    render(<Chart title="Omsetning" kind="bar" points={cut} onSelect={() => {}} priorLabel={null} />);
+    expect(months()[4].getAttribute("aria-label")).toBe("mai 2026 (t.o.m. 4.): 140\u00A0kr");
+  });
+  it("still hands `renderTable` a string", () => {
+    window.history.replaceState(null, "", "/?tabell=t3");
+    render(<Chart title="Omsetning" kind="bar" points={alone} onSelect={() => {}} tableId="t3" priorLabel={null}
+      renderTable={(t) => <p>{t.priorLabel}</p>} />);
+    expect(screen.getByText("Året før")).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+  });
+  it("with a comparison the tip and the label are unchanged, named or by default", () => {
+    for (const [priorLabel, name] of [[undefined, "Året før"], ["samme periode i fjor", "samme periode i fjor"]] as const) {
+      const { container, unmount } = render(<Chart title="Omsetning" kind="bar" points={points} onSelect={() => {}}
+        {...(priorLabel ? { priorLabel } : {})} />);
+      expect(months()[2].getAttribute("aria-label"))
+        .toBe("mars 2026: 120\u00A0kr, året før 100\u00A0kr, endring +20 kr (+10,0\u00A0%)");
+      fireEvent.focus(months()[2]);
+      expect(tipRows(container)).toEqual([
+        "Valgt periode120\u00A0kr", `${name}100\u00A0kr`, "Endring+20\u00A0kr · +10,0\u00A0%",
+      ]);
+      unmount();
+    }
+  });
+});
+
 describe("YearChart, DetailChart, Treemap, Legend", () => {
   it("YearChart has a button per year and month with a value", () => {
     const years = [
