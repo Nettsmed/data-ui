@@ -14,6 +14,8 @@ versioning: [SemVer](https://semver.org/).
   gets `priorLabel` as a string (AR-1739).
 - `Chart`: a month's `aria-label` names the comparison it is given («Forrige periode» reads «forrige periode 100 kr»)
   instead of always «året før», as the tip and the zoom bar already did. Unchanged with the default label (AR-1739).
+- `Chart` no longer has an unused import, which failed the `tsc` of a consumer with `noUnusedLocals`. `typecheck:strict`
+  checks for it (AR-1739).
 
 ## [0.4.0] - 2026-12-19
 

@@ -6,7 +6,7 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { axis, kr, monthShort, percent, period, signed } from "./format";
 import { axisTicks, balanceTicks } from "./ticks";
-import { monthName, monthTitle, tipStyle } from "./tip";
+import { monthName, monthTitle } from "./tip";
 import { useChartTable } from "./chart-table";
 import { useWidth } from "./use-width";
 import type { ChartPoint, RangeSummary } from "./types";

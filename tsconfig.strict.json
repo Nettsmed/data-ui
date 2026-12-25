@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
-  "compilerOptions": { "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true },
+  "compilerOptions": { "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true, "noUnusedLocals": true },
   "include": ["src"]
 }
