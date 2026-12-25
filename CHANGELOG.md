@@ -5,6 +5,18 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-25
+
+### Fixed
+
+- `Chart` with `priorLabel={null}` (no comparison) no longer says «Året før 0 kr» and a change in the tip and in each
+  month's `aria-label`: both hold the month and its amount only, as the plot already did. `renderTable` still
+  gets `priorLabel` as a string (AR-1739).
+- `Chart`: a month's `aria-label` names the comparison it is given («Forrige periode» reads «forrige periode 100 kr»)
+  instead of always «året før», as the tip and the zoom bar already did. Unchanged with the default label (AR-1739).
+- `Chart` no longer has an unused import, which failed the `tsc` of a consumer with `noUnusedLocals`. `typecheck:strict`
+  checks for it (AR-1739).
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

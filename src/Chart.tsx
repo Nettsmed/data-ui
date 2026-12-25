@@ -6,7 +6,7 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { axis, kr, monthShort, percent, period, signed } from "./format";
 import { axisTicks, balanceTicks } from "./ticks";
-import { monthName, monthTitle, tipStyle } from "./tip";
+import { monthName, monthTitle } from "./tip";
 import { useChartTable } from "./chart-table";
 import { useWidth } from "./use-width";
 import type { ChartPoint, RangeSummary } from "./types";
@@ -17,8 +17,9 @@ type Props = {
   points: ChartPoint[];
   selected?: string | undefined;
   onSelect: (month: string) => void;
-  /** Series names in the tip and table heads (defaults match `Legend`). */
+  /** Series names in the tip, the months' labels and table heads (defaults match `Legend`). */
   currentLabel?: string;
+  /** Null: no comparison, so the plot, the tip and the labels show the month's own amount only. */
   priorLabel?: string | null;
   /** When set, `?tabell=<id>` swaps this chart for what `renderTable` returns (the app's table). */
   tableId?: string;
@@ -36,12 +37,17 @@ type Props = {
 /** What `renderTable` gets: the chart's own points and labels, to be shown as the app's table. */
 export type ChartTableProps = {
   title: string; points: ChartPoint[]; selected?: string | undefined; onSelect: (month: string) => void;
-  currentLabel: string; priorLabel: string;
+  currentLabel: string;
+  /** Always a string: with `priorLabel={null}` it is «Året før», and the app leaves out its own prior and change columns. */
+  priorLabel: string;
 };
 
-/** Tooltip content for a dual-series month (same figures as `aria-label` / the table). */
+/**
+ * Tooltip content for a month (same figures as `aria-label` / the table). `prior` null: nothing is compared, so the
+ * year before and the change are left out; the point's 0 is not a figure.
+ */
 function PointTip({ point, current, prior, id, style }: {
-  point: ChartPoint; current: string; prior: string; id: string; style: CSSProperties;
+  point: ChartPoint; current: string; prior: string | null; id: string; style: CSSProperties;
 }) {
   return (
     <div className="tip" role="tooltip" id={id} style={style}>
@@ -50,14 +56,16 @@ function PointTip({ point, current, prior, id, style }: {
         <span className="k"><i className="sw cur" aria-hidden="true" />{current}</span>
         <span className="num strong">{kr(point.value)}</span>
       </div>
-      <div className="tip-row">
-        <span className="k"><i className="sw tick" aria-hidden="true" />{prior}</span>
-        <span className="num">{kr(point.previous)}</span>
-      </div>
-      <div className="tip-row">
-        <span className="k">Endring</span>
-        <span className="num strong">{signed(point.change.amount)} kr · {percent(point.change.ratio)}</span>
-      </div>
+      {prior !== null && <>
+        <div className="tip-row">
+          <span className="k"><i className="sw tick" aria-hidden="true" />{prior}</span>
+          <span className="num">{kr(point.previous)}</span>
+        </div>
+        <div className="tip-row">
+          <span className="k">Endring</span>
+          <span className="num strong">{signed(point.change.amount)} kr · {percent(point.change.ratio)}</span>
+        </div>
+      </>}
       <div className="tip-foot"><span className="kbd">↵</span>Se posteringer</div>
     </div>
   );
@@ -74,7 +82,7 @@ export function Chart({
   return (
     <ZoomChart key={points.map((p) => p.month).join()} title={title} kind={kind} points={points}
       selected={selected} zoomable={zoom} comparison={priorLabel} onSelect={onSelect} currentLabel={currentLabel}
-      priorLabel={priorLabel ?? "Året før"} summarize={summarize} />
+      summarize={summarize} />
   );
 }
 
@@ -107,7 +115,7 @@ function geometry(n: number, width: number, ticks: number[]): Geometry {
 
 function ZoomChart(props: {
   title: string; kind: "bar" | "line"; points: ChartPoint[]; selected?: string | undefined;
-  onSelect: (month: string) => void; currentLabel: string; priorLabel: string; zoomable: boolean;
+  onSelect: (month: string) => void; currentLabel: string; zoomable: boolean;
   comparison: string | null; summarize?: ((visible: ChartPoint[]) => RangeSummary) | undefined;
 }) {
   const { points, kind } = props;
@@ -129,6 +137,9 @@ function ZoomChart(props: {
   );
 }
 
+/** A comparison's name inside a sentence: «Forrige periode» → «forrige periode». */
+const inSentence = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
+
 /** The range line over the plot: the months shown, what the app says they add up to, and «Vis alle» when zoomed. */
 function ZoomBar({ visible, zoomed, zoomable, comparison, summarize, reset }: {
   visible: ChartPoint[]; zoomed: boolean; zoomable: boolean; comparison: string | null;
@@ -136,7 +147,7 @@ function ZoomBar({ visible, zoomed, zoomable, comparison, summarize, reset }: {
 }) {
   if (visible.length === 0) return null;
   const s = summarize?.(visible);
-  const against = comparison && comparison.charAt(0).toLowerCase() + comparison.slice(1);
+  const against = comparison && inSentence(comparison);
   const text = !s ? null : !s.flow
     ? `Fra ${kr(s.first)} til ${kr(s.last)} · ${signed(s.change.amount)} kr`
     : against
@@ -156,7 +167,7 @@ function ZoomBar({ visible, zoomed, zoomable, comparison, summarize, reset }: {
 
 type PlotProps = {
   title: string; kind: "bar" | "line"; visible: ChartPoint[]; ticks: number[]; selected?: string | undefined;
-  onSelect: (month: string) => void; currentLabel: string; priorLabel: string; zoomed: boolean;
+  onSelect: (month: string) => void; currentLabel: string; zoomed: boolean;
   zoom?: ((from: number, to: number) => void) | undefined; reset: () => void; comparison: string | null;
 };
 
@@ -183,7 +194,7 @@ function ZoomPlot(p: PlotProps) {
       )}
       <MonthButtons {...p} g={g} tipDomId={tipDomId} tip={tip} setHover={setHover} clickBlocked={drag.blocked} />
       {tip !== null && (
-        <PointTip point={p.visible[tip]!} current={p.currentLabel} prior={p.priorLabel} id={tipDomId}
+        <PointTip point={p.visible[tip]!} current={p.currentLabel} prior={p.comparison} id={tipDomId}
           style={narrow ? { position: "static", width: "auto", marginTop: 8 } : besideColumn(g, tip)} />
       )}
     </div>
@@ -354,9 +365,12 @@ function MonthButtons(p: PlotProps & {
   clickBlocked: React.RefObject<boolean>;
 }) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const label = (q: ChartPoint) =>
-    `${monthName(q.month, q.through)}: ${kr(q.value)}, året før ${kr(q.previous)}, endring ${signed(q.change.amount)} kr ` +
-    `(${percent(q.change.ratio)})`;
+  const label = (q: ChartPoint) => {
+    const own = `${monthName(q.month, q.through)}: ${kr(q.value)}`;
+    if (p.comparison === null) return own;
+    return `${own}, ${inSentence(p.comparison)} ${kr(q.previous)}, endring ${signed(q.change.amount)} kr ` +
+      `(${percent(q.change.ratio)})`;
+  };
   const key = (i: number, e: React.KeyboardEvent) => {
     if (e.key === "Escape" && p.tip === i) { p.setHover(null); e.preventDefault(); return; }
     const next = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1;
