@@ -12,7 +12,7 @@ Only peer dependency: `react`. No Tailwind. Tables are out of scope.
 ## Install
 
 ```sh
-npm install github:Nettsmed/data-ui#v0.4.0
+npm install github:Nettsmed/data-ui#v0.4.1
 ```
 
 The package ships TypeScript source, like `@nettsmed/chat-widget`. In Next.js add it to `transpilePackages`:
