@@ -1,0 +1,51 @@
+# Checks and release for packages/palett. One workflow file per package: a red test or a release in one package never
+# stops another, and npm's trusted publisher is tied to the file name.
+name: palett
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck --workspace packages/palett
+      - run: npm run typecheck:strict --workspace packages/palett
+      - run: npm test --workspace packages/palett
+      - run: npx playwright install --with-deps chromium
+      - name: Focus, keys and layout in a real browser
+        run: npm run screenshots --workspace packages/palett
+      - name: Publish dry run (PRs only)
+        if: github.event_name == 'pull_request'
+        run: npm pack --dry-run --workspace packages/palett
+
+  publish:
+    # npm trusted publishing (OIDC, no token). It installs nothing: the package ships its source.
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Trusted publishing needs npm >= 11.5.1 (Node 24 bundles it)
+        run: |
+          npm --version
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm --version)"
+      - run: bash scripts/publish.sh palett
