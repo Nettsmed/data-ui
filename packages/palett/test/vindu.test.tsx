@@ -24,6 +24,10 @@ describe("vinduet", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(knapp);
   });
+  it("tegnes i <body>, så den virker også når den er satt inn i en skjult topplinje", () => {
+    render(<div style={{ display: "none" }}><Palett apen sporring="" onSporringEndre={() => {}} onApenEndre={() => {}} grupper={G} onVelg={() => {}} /></div>);
+    expect(screen.getByRole("dialog").parentElement).toBe(document.body);
+  });
   it("Esc lukker bare paletten: siden under ser ikke tasten", () => {
     const under = vi.fn();
     document.addEventListener("keydown", under);

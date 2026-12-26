@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useModal, useSynligFlate } from "./kroker";
 import { antallTreff, elementNokkel, flatListe, flytt, markertIndeks, modEnterRad } from "./modell";
 import type { PalettElement, PalettGruppe, PalettRad } from "./modell";
@@ -40,10 +41,11 @@ export interface PalettProps {
  * Taster: ↑↓ flytter (rundt), Home og End hopper, Enter åpner, ⌘/Ctrl + Enter åpner i ny fane (eller velger raden med `modEnter`), Esc lukker.
  * Lukkeknappen er alltid synlig, for Esc finnes ikke på mobil. Under 640 px fyller paletten skjermen, med feltet nederst over tastaturet.
  *
- * Står i et `<dialog>` der komponenten er satt inn, så den må ligge et sted som ikke er skjult (`display: none`).
+ * Tegnes i et modalt `<dialog>` rett i `<body>`, så den virker også når den er satt inn et sted som er skjult eller har andre farger (en topplinje på
+ * mobil, en mørk sidemeny). Resten av siden er inert så lenge den er åpen: et varsel som vises da, ligger under den. Bruk `feil`.
  */
 export function Palett(p: PalettProps): ReactNode {
-  return p.apen ? <Vindu {...p} /> : null;
+  return p.apen ? createPortal(<Vindu {...p} />, document.body) : null;
 }
 
 function Vindu({ onApenEndre, sporring, onSporringEndre, grupper, laster = false, feil = null, onVelg, ikon, tak, modifikator = "⌘", kontekst, tekster }: PalettProps): ReactNode {

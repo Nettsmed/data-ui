@@ -37,9 +37,9 @@ usePalettSnarvei(() => setApen((a) => !a));
 />
 ```
 
-Mount it somewhere that is never `display: none`, and outside elements that give the tokens other values (a dark side menu).
-It opens as a native modal `<dialog>`, so the rest of the page is inert while it is open: close it before opening another
-window, menu or toast.
+It is drawn as a native modal `<dialog>` in `<body>`, so it does not matter where you mount it, and the tokens are read from
+`:root` or `body`. The rest of the page is inert while it is open: close it before opening another window or menu, and show
+a failure with `feil`, since a toast would lie under it.
 
 ## A row
 

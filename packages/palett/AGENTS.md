@@ -8,9 +8,10 @@ Prop names and visible text are Norwegian, like the AI bar's; docs are English.
 - **It never fetches, never decides access, and knows no app.** Something only one app needs comes in as data or a prop.
 - **The marked row is a key, not a number.** New answers never move it, and it never moves by itself to a row with
   `skriver`. `test/markering.test.tsx`.
-- **`react` is the only runtime import**, and `palett.css` holds only tokens. `test/css.test.ts`; new required token: also
+- **`react` and `react-dom` are the only runtime imports**, and `palett.css` holds only tokens. `test/css.test.ts`; new required token: also
   `PALETT_TOKENS`, README and a minor version, since every app must define it.
 - **«Nylig» only keeps paths on the same site**, and survives blocked storage. `test/nylig.test.ts`.
+- The window is drawn in `<body>`: apps mount it in bars that are hidden on a phone. `test/vindu.test.tsx`.
 - The window opens in the same tap (`useLayoutEffect`), or iOS leaves the keyboard down.
 
 ## Work

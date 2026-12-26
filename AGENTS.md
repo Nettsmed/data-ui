@@ -13,7 +13,7 @@ names, real data, internal URLs or secrets in code, demos, screenshots or commit
 
 - **A missing feature is added to the package**, never copied into an app.
 - **Packages never depend on each other's release.** One workflow file, version, changelog and tag per package.
-- **`react` is the only runtime dependency** (a peer). No Tailwind, icon set or dialog library.
+- **React is the only runtime dependency** (`react`, and `react-dom` for a window; both peers). No Tailwind, icon set or dialog library.
 - **Styles read tokens and define none.** Each app maps its own tokens.
 - A package never fetches data and never knows an app, a route or a customer.
 
