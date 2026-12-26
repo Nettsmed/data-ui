@@ -41,7 +41,7 @@ html:has(.palett[open]) { overflow: hidden; }
 /* 16 px: a smaller field makes iOS zoom the page. The field has focus as long as the palette is open, so a ring says nothing. */
 .palett-felt input {
   flex: 1; min-width: 0; height: 48px; margin: 0; padding: 0; border: 0; outline: 0; box-shadow: none; background: transparent;
-  color: var(--ink-strong); font: inherit; font-size: 16px; appearance: none;
+  color: var(--ink-strong); font: inherit; font-size: 16px; appearance: none; text-overflow: ellipsis;
 }
 .palett-felt input::placeholder { color: var(--ink-muted); opacity: 1; }
 .palett-lukk {

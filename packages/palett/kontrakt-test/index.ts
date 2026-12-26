@@ -37,13 +37,13 @@ export function manglendeTokens(css: readonly string[]): string[] {
   return PALETT_TOKENS.filter((t) => !new RegExp(`(^|[{;\\s])${t}\\s*:`).test(alt));
 }
 
-/** Er dette en søkedialog? Et felt som styrer en trefliste, inne i en dialog, eller et bibliotek som lager en. */
+/** Er dette en søkedialog? Et felt som styrer en trefliste, inne i en dialog, eller et bibliotek som lager en. `[role=…]` er en CSS-velger, ikke et felt. */
 export function erEgenPalett(kode: string): boolean {
   const s = utenKommentarer(kode);
   if (/from\s+["'](cmdk|kbar)["']/.test(s)) return true;
-  const felt = /role=\{?["']combobox["']|aria-autocomplete=/.test(s);
-  const liste = /role=\{?["']listbox["']/.test(s);
-  const dialog = /<dialog[\s>]|role=\{?["']dialog["']|aria-modal=|<\w*Dialog\w*[.\s>]/.test(s);
+  const felt = /(?<!\[)role=\{?["']combobox["']|(?<!\[)aria-autocomplete=/.test(s);
+  const liste = /(?<!\[)role=\{?["']listbox["']/.test(s);
+  const dialog = /<dialog[\s>]|(?<!\[)role=\{?["']dialog["']|aria-modal=|<\w*Dialog\w*[.\s>]/.test(s);
   return felt && liste && dialog;
 }
 
