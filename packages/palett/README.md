@@ -52,6 +52,11 @@ the `ikon` prop), `merknad`, `snarvei`, `ekstern`, and:
 An action has `href: "#"` and is carried out by the app in `onVelg`. A group shows five rows and then «+ n flere»; `utenTak`
 shows all, and `totalt` with `flereHref` gives «Se alle N».
 
+## Answers from a server
+
+Set `laster` from the first key press, waiting time included. Enter then waits and opens the first hit when it comes, as long as
+no row stands. If the rows of the previous search stay while you fetch, set `foreldet` as well, or Enter opens one of those.
+
 ## Ranking
 
 `ranger(items, query, text)` and `poeng` are pure and also exported from `@nettsmed/palett/rangering` for servers. Every word

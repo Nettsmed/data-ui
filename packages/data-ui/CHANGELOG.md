@@ -5,6 +5,10 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-26
+
+No change in the package. The first version released by the workflow, which ties npm to this repository.
+
 ## [0.5.0] - 2026-12-26
 
 ### Changed

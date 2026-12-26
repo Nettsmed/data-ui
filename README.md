@@ -37,8 +37,11 @@ npm cannot set a trusted publisher for a package that does not exist, so a perso
    ```
 
 2. On npmjs.com, the package's Settings → Trusted Publisher → GitHub Actions: organization `Nettsmed`, repository
-   `data-ui`, workflow filename `<folder>.yml`, environment `npm-publish`.
+   `data-ui`, workflow filename `<folder>.yml`, environment `npm-publish`. Under Allowed actions, tick `npm publish`: without
+   it the workflow may only stage a version, and each one waits for a person.
 3. In this repo's settings, once: an environment `npm-publish` that only allows the branch `main`.
+4. Merge a new version of the package within two days. npm drops a trusted publisher that has not published by then, and it
+   must be deleted and made again ([npm docs](https://docs.npmjs.com/trusted-publishers)).
 
 Until step 1 is done, the workflow skips the package with a notice and stays green.
 

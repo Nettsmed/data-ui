@@ -6,7 +6,7 @@ import { erPalettSnarvei } from "./modell";
 
 /**
  * ⌘K / Ctrl+K åpner og lukker paletten fra hvor som helst på siden, også mens et felt har fokus. Lytteren sitter i capture-fasen, så snarveien virker
- * selv om noe annet stopper tastetrykket. Bare akkurat ⌘/Ctrl + K (`erPalettSnarvei`). `unntatt` lar ⌘K beholde sin egen betydning et sted, f.eks.
+ * selv om noe annet stopper tastetrykket. På Mac får tekstfelt beholde Ctrl+K. Bare akkurat ⌘/Ctrl + K (`erPalettSnarvei`). `unntatt` lar ⌘K beholde sin egen betydning et sted, f.eks.
  * lenke i en teksteditor: gi `(mål) => mål.closest(".ProseMirror") !== null`.
  */
 export function usePalettSnarvei(onVeksle: () => void, unntatt?: (mal: Element) => boolean): void {
@@ -14,7 +14,7 @@ export function usePalettSnarvei(onVeksle: () => void, unntatt?: (mal: Element) 
   ref.current = { onVeksle, unntatt };
   useEffect(() => {
     const lytt = (ev: KeyboardEvent): void => {
-      if (!erPalettSnarvei(ev)) return;
+      if (!erPalettSnarvei(ev) || erMacsEgen(ev)) return;
       if (ev.target instanceof Element && ref.current.unntatt?.(ev.target) === true) return;
       ev.preventDefault();
       ev.stopPropagation();
@@ -25,12 +25,22 @@ export function usePalettSnarvei(onVeksle: () => void, unntatt?: (mal: Element) 
   }, []);
 }
 
+function erApple(): boolean {
+  const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+  return /mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform || nav.platform || "");
+}
+
+/** På en Mac sletter Ctrl+K resten av linja i et tekstfelt. Der er bare ⌘K snarveien vår. */
+function erMacsEgen(ev: KeyboardEvent): boolean {
+  if (ev.metaKey || !erApple() || !(ev.target instanceof HTMLElement)) return false;
+  return ev.target.isContentEditable || ev.target.matches("input, textarea");
+}
+
 /** «⌘» på Apple-maskiner, ellers «Ctrl». Før klienten har hydrert gjettes ⌘, så server og klient gir samme markup. */
 export function useModifikator(): "⌘" | "Ctrl" {
   const [mod, setMod] = useState<"⌘" | "Ctrl">("⌘");
   useEffect(() => {
-    const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
-    if (!/mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform ?? nav.platform ?? "")) setMod("Ctrl");
+    if (!erApple()) setMod("Ctrl");
   }, []);
   return mod;
 }
