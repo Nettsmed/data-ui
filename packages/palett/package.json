@@ -1,0 +1,73 @@
+{
+  "name": "@nettsmed/palett",
+  "version": "0.1.0",
+  "private": false,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nettsmed/data-ui.git",
+    "directory": "packages/palett"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "One ⌘K for every Nettsmed app: the dialog, the keys, the ranking and «Nylig».",
+  "type": "module",
+  "files": [
+    "src",
+    "styles",
+    "kontrakt-test",
+    "AGENTS-block.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "typecheck:strict": "tsc -p tsconfig.strict.json --noEmit",
+    "test": "vitest run",
+    "demo": "vite demo --host 127.0.0.1 --port 5174",
+    "screenshots": "node demo/screenshots.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./rangering": {
+      "types": "./src/rangering.ts",
+      "default": "./src/rangering.ts"
+    },
+    "./kontrakt-test": {
+      "types": "./kontrakt-test/index.ts",
+      "default": "./kontrakt-test/index.ts"
+    },
+    "./palett.css": "./styles/palett.css",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19",
+    "vitest": "^3 || ^4 || ^5"
+  },
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16",
+    "@testing-library/user-event": "^14",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "jsdom": "^26",
+    "playwright": "^1",
+    "react": "^19",
+    "react-dom": "^19",
+    "typescript": "^5",
+    "vite": "^7",
+    "vitest": "^3"
+  }
+}

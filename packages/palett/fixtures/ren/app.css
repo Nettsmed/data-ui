@@ -1,0 +1,4 @@
+:root {
+  --ink-strong: #111; --ink-muted: #555; --line: #ddd; --line-strong: #bbb; --primary: #036;
+  --warning: #a50; --danger: #a00; --palett-flate: #fff; --palett-overlay: rgb(0 0 0 / 40%);
+}

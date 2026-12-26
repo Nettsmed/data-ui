@@ -6,6 +6,7 @@ names, real data, internal URLs or secrets in code, demos, screenshots or commit
 | A change in | Goes in | Read first |
 |---|---|---|
 | A chart, KPI field or change chip | `packages/data-ui` | `packages/data-ui/AGENTS.md` |
+| ⌘K | `packages/palett` | `packages/palett/AGENTS.md` |
 | The chat or the AI bar | another repo, `Nettsmed/chat-widget` | |
 
 ## Invariants

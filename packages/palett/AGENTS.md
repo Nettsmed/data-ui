@@ -1,0 +1,18 @@
+# @nettsmed/palett (agent notes)
+
+One ⌘K for every app. The root `AGENTS.md` holds what applies to every package. Paths here are relative to this folder.
+Prop names and visible text are Norwegian, like the AI bar's; docs are English.
+
+## Invariants
+
+- **It never fetches, never decides access, and knows no app.** Something only one app needs comes in as data or a prop.
+- **The marked row is a key, not a number.** New answers never move it, and it never moves by itself to a row with
+  `skriver`. `test/markering.test.tsx`.
+- **`react` is the only runtime import**, and `palett.css` holds only tokens. `test/css.test.ts`; new required token: also
+  `PALETT_TOKENS`, README and a minor version, since every app must define it.
+- **«Nylig» only keeps paths on the same site**, and survives blocked storage. `test/nylig.test.ts`.
+- The window opens in the same tap (`useLayoutEffect`), or iOS leaves the keyboard down.
+
+## Work
+
+`npm test`, `npm run typecheck`, `npm run typecheck:strict`; `npm run screenshots` after a visual change, and look at them.

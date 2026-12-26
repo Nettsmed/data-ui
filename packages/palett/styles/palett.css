@@ -1,0 +1,117 @@
+/* @nettsmed/palett. Reads tokens and defines none; each app maps its own.
+   Required: --ink-strong, --ink-muted, --line, --line-strong, --primary, --warning, --danger, --palett-flate, --palett-overlay.
+   Optional: --palett-markert, --palett-skygge, --palett-radius.
+   --palett-synlig-* are set by the component: the part of the screen the keyboard leaves free. */
+
+.palett {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; overflow: hidden; background: var(--palett-overlay); color: var(--ink-strong);
+  font-size: 14px; line-height: 20px; font-weight: 400; text-align: left; letter-spacing: normal; white-space: normal;
+}
+.palett::backdrop { background: transparent; }
+html:has(.palett[open]) { overflow: hidden; }
+.palett *, .palett *::before, .palett *::after { box-sizing: border-box; }
+.palett svg { width: 16px; height: 16px; flex: none; display: block; }
+.palett p { margin: 0; }
+.palett kbd {
+  font: inherit; font-size: 12px; line-height: 16px; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px;
+  color: var(--ink-muted);
+}
+.palett-kutt { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.palett-panel {
+  position: absolute; top: 12vh; left: 50%; transform: translateX(-50%);
+  width: min(640px, calc(100% - 32px)); max-height: min(544px, calc(100dvh - 96px));
+  display: grid; grid-template: "kontekst kontekst" auto "felt lukk" auto "liste liste" minmax(0, 1fr) "fot fot" auto / minmax(0, 1fr) auto;
+  overflow: hidden; background: var(--palett-flate); border: 1px solid var(--line);
+  border-radius: var(--palett-radius, 12px); box-shadow: var(--palett-skygge, none);
+}
+
+.palett-tittel { display: none; }
+.palett-kontekst { grid-area: kontekst; padding: 10px 12px 0; min-width: 0; }
+.palett-merke {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 8px; font-size: 13px;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+
+.palett-felt {
+  grid-area: felt; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 0 0 12px;
+  border-bottom: 1px solid var(--line); color: var(--ink-muted);
+}
+/* 16 px: a smaller field makes iOS zoom the page. The field has focus as long as the palette is open, so a ring says nothing. */
+.palett-felt input {
+  flex: 1; min-width: 0; height: 48px; margin: 0; padding: 0; border: 0; outline: 0; box-shadow: none; background: transparent;
+  color: var(--ink-strong); font: inherit; font-size: 16px; appearance: none;
+}
+.palett-felt input::placeholder { color: var(--ink-muted); opacity: 1; }
+.palett-lukk {
+  grid-area: lukk; display: flex; align-items: center; justify-content: center; width: 48px; margin: 0; padding: 0;
+  border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink-muted); cursor: pointer;
+}
+.palett-lukk:hover { color: var(--ink-strong); }
+.palett-lukk:focus-visible { outline: 2px solid var(--primary); outline-offset: -4px; border-radius: 8px; }
+
+.palett-liste { grid-area: liste; overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+.palett-gruppe { padding: 8px 8px 4px; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.palett-tom { padding: 24px 12px; text-align: center; color: var(--ink-muted); }
+.palett-feil {
+  margin: 4px !important; padding: 8px 12px; border: 1px solid var(--danger); border-radius: 6px;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+.palett-rad {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; margin: 0; padding: 6px 8px; border: 0;
+  border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none;
+  cursor: default; user-select: none; -webkit-tap-highlight-color: transparent; outline: 0;
+}
+.palett-rad:hover { text-decoration: none; }
+.palett-rad[aria-selected="true"] { background: var(--palett-markert, color-mix(in srgb, var(--primary) 12%, transparent)); }
+.palett-mer { color: var(--ink-muted); font-size: 13px; }
+.palett-ikon { display: flex; align-items: center; justify-content: center; width: 16px; flex: none; color: var(--ink-muted); }
+.palett-tekst { flex: 1; min-width: 0; }
+.palett-radtittel { color: var(--ink-strong); }
+.palett-under { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.palett-merknad {
+  display: inline-block; margin-top: 2px; padding: 0 4px; border-radius: 4px; font-size: 12px; line-height: 16px;
+  color: var(--ink-strong); background: color-mix(in srgb, var(--warning) 16%, transparent);
+}
+.palett-verdi { flex: none; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.palett-snarvei { display: flex; gap: 4px; flex: none; }
+.palett-enter { flex: none; color: var(--ink-muted); }
+
+.palett-fot {
+  grid-area: fot; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line);
+  font-size: 12px; line-height: 16px; color: var(--ink-muted);
+}
+.palett-antall { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
+  .palett { animation: palett-inn 140ms ease-out; }
+}
+@keyframes palett-inn { from { opacity: 0; } }
+
+/* A phone: the palette is a page. The title and ✕ on top, the hits in the middle, and the field at the foot, above the
+   keyboard and within reach of the thumb. */
+@media (max-width: 639.98px) {
+  .palett { background: var(--palett-flate); }
+  .palett-panel {
+    top: var(--palett-synlig-topp, 0); left: 0; transform: none; width: 100%; max-height: none;
+    height: var(--palett-synlig-hoyde, 100dvh); border: 0; border-radius: 0; box-shadow: none;
+    padding-top: env(safe-area-inset-top);
+    grid-template: "tittel lukk" auto "kontekst kontekst" auto "liste liste" minmax(0, 1fr) "fot fot" auto "felt felt" auto / minmax(0, 1fr) auto;
+  }
+  .palett-tittel { grid-area: tittel; display: block; padding: 12px 16px; font-size: 24px; line-height: 32px; font-weight: 600; }
+  .palett-lukk {
+    align-self: center; width: 44px; height: 44px; margin-right: 12px; border: 1px solid var(--line); border-radius: 50%;
+    color: var(--ink-strong);
+  }
+  .palett-kontekst { padding: 0 16px 4px; }
+  .palett-liste { padding: 4px 8px; }
+  .palett-rad { min-height: 48px; }
+  .palett-hint, .palett-snarvei, .palett-enter { display: none; }
+  .palett-fot { padding: 4px 16px; border-top: 0; }
+  .palett-felt {
+    margin: 0 12px max(12px, env(safe-area-inset-bottom)); padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 24px;
+  }
+  .palett-felt:focus-within { border-color: var(--primary); }
+}
