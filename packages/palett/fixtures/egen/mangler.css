@@ -1,0 +1,2 @@
+/* --line: bare en kommentar teller ikke */
+.x { color: var(--primary); --ink-strong: #111; }

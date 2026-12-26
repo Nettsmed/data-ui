@@ -1,0 +1,21 @@
+/* Demo only: two apps' colours mapped onto the token contract. */
+:root {
+  color-scheme: light;
+  --ink-strong: #1f2829; --ink-muted: #5b6869; --line: #e4e7e7; --line-strong: #d3dada; --primary: #2f5d62;
+  --warning: #b45309; --danger: #b91c1c;
+  --palett-flate: #fff; --palett-overlay: #1f282966; --palett-markert: #f2f7f7; --palett-skygge: 0 12px 30px #1f28291f;
+}
+[data-tema="ltu"] {
+  --ink-strong: #131519; --ink-muted: #6b7280; --line: #e7e8ec; --line-strong: #d4d6dc; --primary: #21428c;
+  --warning: #96600a; --palett-markert: #21428c13; --palett-radius: 13px;
+}
+[data-tema="mork"] {
+  color-scheme: dark;
+  --ink-strong: #f2f7f7; --ink-muted: #8fa1a3; --line: #283334; --line-strong: #354243; --primary: #7fc9c1;
+  --warning: #e9a55b; --danger: #e5798c;
+  --palett-flate: #1a2223; --palett-overlay: #00000099; --palett-markert: #1f2a2b; --palett-skygge: 0 12px 30px #00000073;
+}
+body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; background: Canvas; color: var(--ink-strong); }
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+main nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }
+main button { font: inherit; padding: 8px 16px; min-height: 44px; }

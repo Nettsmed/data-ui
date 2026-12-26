@@ -5,6 +5,7 @@ One repo, several npm packages. Each has its own version, changelog and release.
 | Package | What | Docs |
 |---|---|---|
 | [`@nettsmed/data-ui`](packages/data-ui) | Charts, KPI fields and change chips | [README](packages/data-ui/README.md) |
+| [`@nettsmed/palett`](packages/palett) | ⌘K: window, keys, ranking and «Nylig» | [README](packages/palett/README.md) |
 
 The chat and the AI bar are in [`Nettsmed/chat-widget`](https://github.com/Nettsmed/chat-widget). Why the packages live
 here: [ADR 0002](docs/adr/0002-several-packages-in-this-repo.md).
