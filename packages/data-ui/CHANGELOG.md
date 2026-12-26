@@ -5,6 +5,14 @@ versioning: [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
+### Changed
+
+- The package is on npm: `npm install @nettsmed/data-ui`. Its source moved to `packages/data-ui` in a workspace that
+  holds several packages; names, exports and behaviour are unchanged. Older git tags and commits still install; later
+  versions come from npm only (AR-1758).
+
 ## [0.4.1] - 2026-12-25
 
 ### Fixed
