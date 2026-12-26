@@ -1,19 +1,23 @@
 # data-ui (agent notes)
 
-`@nettsmed/data-ui`: shared charts, KPI fields and change chips for Nettsmed dashboards. Public repo, consumed as
-`github:Nettsmed/data-ui#vX.Y.Z`. Decision: `docs/adr/0001-shared-data-ui-package.md`.
+Nettsmed's shared UI packages, one folder each in `packages/`, published to npm one by one. **Public repo**: no customer
+names, real data, internal URLs or secrets in code, demos, screenshots or commit messages.
+
+| A change in | Goes in | Read first |
+|---|---|---|
+| A chart, KPI field or change chip | `packages/data-ui` | `packages/data-ui/AGENTS.md` |
+| The chat or the AI bar | another repo, `Nettsmed/chat-widget` | |
 
 ## Invariants
 
-- **No business numbers in components.** No sums, changes, ratios or `direction` computed in `src/`. They arrive as
-  props. Axis ticks and geometry are the only maths. Enforced by `test/design.test.ts`.
-- **No colour literals in `src`** (and none in `styles/data-ui.css`): colours exist only as the tokens of the contract.
-  Only `color-mix()` of contract tokens and the system colour `Canvas` are allowed. Enforced by
-  `test/colours.test.ts`, which scans `src/**/*.ts(x)` and the stylesheet.
-- **`react` is the only peer dependency of the components.** No Tailwind, no table, no other runtime import.
-  `src/invariants/` is test-only (vitest, optional peer; `fixtures/bad/*` must keep failing: `test/invariants.test.ts`).
-- A change is toned `success` (good) or `warning` (bad), never danger; arrow and sign always show.
+- **A missing feature is added to the package**, never copied into an app.
+- **Packages never depend on each other's release.** One workflow file, version, changelog and tag per package.
+- **`react` is the only runtime dependency** (a peer). No Tailwind, icon set or dialog library.
+- **Styles read tokens and define none.** Each app maps its own tokens.
+- A package never fetches data and never knows an app, a route or a customer.
 
 ## Work
 
-`npm test`, `npx tsc --noEmit`, `npm run demo`. Update `CHANGELOG.md` for user-facing changes. Tag only after merge.
+`npm ci`, `npm run typecheck`, `npm test` in the root; `bash scripts/release-check.test.sh` when `scripts/` changes.
+User-facing changes bump the package's version and changelog in the same PR; the merge releases (README § Release).
+Never tag or publish by hand, except a package's very first version. Decisions: `docs/adr/`.

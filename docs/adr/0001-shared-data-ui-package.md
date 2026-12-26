@@ -2,6 +2,7 @@
 status: accepted
 date: 2026-12-04
 decided-by: Sindre
+amended-by: 0002 (where it lives, release)
 ---
 # Charts, KPI fields and change chips come from one shared package, `@nettsmed/data-ui`
 
