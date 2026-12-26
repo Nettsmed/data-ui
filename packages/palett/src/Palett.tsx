@@ -19,6 +19,11 @@ export interface PalettProps {
   grupper: readonly PalettGruppe[];
   /** Et søk er på vei. Gruppene som står, er fra forrige svar og byttes når det nye kommer. */
   laster?: boolean;
+  /**
+   * Gruppene som står, svarer ikke på teksten i feltet ennå (de er fra forrige søk). Enter venter da på svaret i stedet for å åpne feil rad. Sett den
+   * bare sammen med `laster`, og la begge gjelde fra første tastetrykk. Utelatt når appen filtrerer det som står, mens den venter på resten.
+   */
+  foreldet?: boolean;
   /** Søket feilet. Gruppene som står, virker fortsatt. */
   feil?: string | null;
   /** Brukeren valgte en rad. `nyFane` er ⌘/Ctrl + Enter, ⌘-klikk eller midtklikk. Appen åpner siden eller utfører handlingen, og lukker paletten. */
@@ -39,6 +44,7 @@ export interface PalettProps {
  * komponenten eier vinduet, markeringen, tastene og utvidelsen av grupper.
  *
  * Taster: ↑↓ flytter (rundt), Home og End hopper, Enter åpner, ⌘/Ctrl + Enter åpner i ny fane (eller velger raden med `modEnter`), Esc lukker.
+ * Enter før svaret har kommet, åpner første treff når det kommer.
  * Lukkeknappen er alltid synlig, for Esc finnes ikke på mobil. Under 640 px fyller paletten skjermen, med feltet nederst over tastaturet.
  *
  * Tegnes i et modalt `<dialog>` rett i `<body>`, så den virker også når den er satt inn et sted som er skjult eller har andre farger (en topplinje på
@@ -48,7 +54,7 @@ export function Palett(p: PalettProps): ReactNode {
   return p.apen ? createPortal(<Vindu {...p} />, document.body) : null;
 }
 
-function Vindu({ onApenEndre, sporring, onSporringEndre, grupper, laster = false, feil = null, onVelg, ikon, tak, modifikator = "⌘", kontekst, tekster }: PalettProps): ReactNode {
+function Vindu({ onApenEndre, sporring, onSporringEndre, grupper, laster = false, foreldet = false, feil = null, onVelg, ikon, tak, modifikator = "⌘", kontekst, tekster }: PalettProps): ReactNode {
   const t = { ...TEKSTER, ...tekster };
   const [utvidet, setUtvidet] = useState<ReadonlySet<string>>(() => new Set());
   // Elementet brukeren flyttet markeringen til, som nøkkel og ikke radnummer: nye svar setter rader inn over. `null`: ikke flyttet, første treff er markert.
@@ -84,6 +90,17 @@ function Vindu({ onApenEndre, sporring, onSporringEndre, grupper, laster = false
   useEffect(() => {
     if (aktivId !== undefined) document.getElementById(aktivId)?.scrollIntoView?.({ block: "nearest" });
   }, [aktivId, rekkefolge]);
+
+  // Søket Enter ble trykket på før svaret kom. Første treff åpnes når det kommer, men aldri en rad som skriver, og ikke hvis brukeren har gjort noe annet imens.
+  const enterVenter = useRef<string | null>(null);
+  useEffect(() => {
+    if (enterVenter.current === null) return;
+    const samme = enterVenter.current === sporring;
+    if (laster && samme) return;
+    enterVenter.current = null;
+    const forste = elementer[0];
+    if (samme && feil === null && valgt === null && forste?.art === "rad" && forste.rad.skriver !== true) onVelg(forste.rad, { nyFane: false });
+  }, [laster, sporring, feil, valgt, elementer, onVelg]);
 
   const lukk = (): void => onApenEndre(false);
   const marker = (i: number): void => {
@@ -124,6 +141,10 @@ function Vindu({ onApenEndre, sporring, onSporringEndre, grupper, laster = false
       const mod = ev.metaKey || ev.ctrlKey;
       // ⌘/Ctrl + Enter velger raden som har bedt om det, ellers åpner den markerte i ny fane.
       if (mod && hurtigRad !== undefined) return onVelg(hurtigRad, { nyFane: false });
+      if (!mod && laster && valgt === null && sporring.trim() !== "" && (foreldet || aktivElement === undefined)) {
+        enterVenter.current = sporring;
+        return;
+      }
       utfor(aktivElement, mod);
     }
   };
