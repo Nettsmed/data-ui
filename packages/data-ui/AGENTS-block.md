@@ -1,6 +1,6 @@
 ### Design invariants
 
-Data is drawn by `@nettsmed/data-ui` (`github:Nettsmed/data-ui`). Seven rules are enforced by
+Data is drawn by `@nettsmed/data-ui` (npm, source in `Nettsmed/data-ui`). Seven rules are enforced by
 `designInvariants()` from `@nettsmed/data-ui/invariants`; a failure reads `file:line`. Never weaken the test to pass:
 fix the code, or add the file or `file:line` to `allow` with a reason in the PR.
 
