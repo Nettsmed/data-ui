@@ -152,8 +152,10 @@ function Vindu({ onApenEndre, sporring, onSporringEndre, grupper, laster = false
   const tomtSok = sporring.trim();
   let nesteIndeks = 0;
   return (
+    // `role` er skrevet ut fordi appene finner vinduet med `[role='dialog']` før en enkelttast får virke på siden bak.
     <dialog
       ref={dialogRef}
+      role="dialog"
       className="palett"
       aria-label={t.tittel}
       style={synlig}

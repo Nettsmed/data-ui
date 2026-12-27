@@ -37,6 +37,15 @@ describe("vinduet", () => {
     expect(p.onApenEndre).toHaveBeenCalledWith(false);
     expect(under).not.toHaveBeenCalled();
   });
+  // Appene stopper enkelttastene sine med `closest("[role='dialog']")`. Den ser bare et skrevet attributt; `getByRole` ser også rollen `<dialog>` har fra før.
+  it.each([
+    ["feltet", () => screen.getByRole("combobox")],
+    ["lukkeknappen", () => screen.getByRole("button", { name: "Lukk søk" })],
+    ["selve vinduet", () => screen.getByRole("dialog")],
+  ])("en tast trykket i %s kjennes igjen som trykket i en dialog", (_, sted) => {
+    vis();
+    expect(sted().closest("[role='dialog']")).toBe(screen.getByRole("dialog"));
+  });
   it("Esc under IME-sammensetning lukker ikke", () => {
     const p = vis();
     fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape", isComposing: true });

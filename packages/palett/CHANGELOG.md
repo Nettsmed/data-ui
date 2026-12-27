@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-27
+
+### Fixed
+
+- A key pressed in the window but outside the search field no longer reaches the page's own one-key shortcuts. The window now
+  has a written `role="dialog"`, which is what the apps look for (AR-1834).
+
 ## [0.2.0] - 2026-12-26
 
 ### Added
