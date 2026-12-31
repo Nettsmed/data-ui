@@ -1,13 +1,16 @@
-// Demoside: en oppdiktet app med ⌘K. ?tema=nettsmed|ltu|mork og ?tilstand=tom|treff|laster|feil|ingen åpner den rett i en tilstand.
+// Demoside: en oppdiktet app med ⌘K. ?tema=nettsmed|ltu|mork og ?tilstand=tom|treff|laster|feil|ingen|meny åpner den rett i en tilstand.
+// ?telefon=960 ber om telefonside opp til den bredden (CSS-piksler), for skjermbilder under 60rem.
 import { StrictMode, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Palett, lagNylig, nyligGruppe, ranger, useModifikator, usePalettSnarvei } from "../src";
-import type { PalettGruppe, PalettRad } from "../src";
+import { Palett, elementNokkel, lagNylig, nyligGruppe, ranger, useModifikator, usePalettSnarvei } from "../src";
+import type { PalettElement, PalettGruppe, PalettRad } from "../src";
 import "../styles/palett.css";
 import "./tokens.css";
 
 const adresse = new URLSearchParams(location.search);
 const tilstand = adresse.get("tilstand");
+const telefonParam = adresse.get("telefon");
+const telefonBredde = telefonParam !== null && Number(telefonParam) > 0 ? Number(telefonParam) : undefined;
 document.documentElement.dataset["tema"] = adresse.get("tema") ?? "nettsmed";
 
 const rad = (ikon: string, tittel: string, undertekst?: string, merke?: string): PalettRad =>
@@ -45,14 +48,21 @@ const grupper = (q: string, poster: ReturnType<typeof nylig.les>): PalettGruppe[
   return ut;
 };
 
+/** Første treff som ikke skriver, ellers ingen — som Utsikt når «Ny oppgave» står først uten at setningen ber om den. */
+const startUtenSkriver = (elementer: readonly PalettElement[]): string | null => {
+  const treff = elementer.find((e) => e.art !== "rad" || e.rad.skriver !== true);
+  return treff ? elementNokkel(treff) : null;
+};
+
 function Demo() {
   const [apen, setApen] = useState(tilstand !== null);
-  const [q, setQ] = useState(tilstand === "treff" || tilstand === "laster" || tilstand === "feil" ? "havbris" : tilstand === "ingen" ? "xyzzy" : "");
+  const [q, setQ] = useState(tilstand === "treff" || tilstand === "laster" || tilstand === "feil" || tilstand === "meny" ? "havbris" : tilstand === "ingen" ? "xyzzy" : "");
   const [sist, setSist] = useState("");
   const [poster, setPoster] = useState(nylig.les);
   const modifikator = useModifikator();
   usePalettSnarvei(() => setApen((a) => !a));
   const g = useMemo(() => (tilstand === "ingen" && q === "xyzzy" ? [] : grupper(q, poster)), [q, poster]);
+  const utsiktDemo = tilstand === "meny" || telefonBredde !== undefined;
   return (
     <main>
       <h1>@nettsmed/palett</h1>
@@ -63,7 +73,38 @@ function Demo() {
       <Palett
         apen={apen} onApenEndre={setApen} sporring={q} onSporringEndre={setQ} grupper={g} ikon={tegn} modifikator={modifikator}
         laster={tilstand === "laster"} feil={tilstand === "feil" ? "Søket svarte ikke. Sidene virker fortsatt." : null}
-        {...(tilstand === "treff" ? { kontekst: { tekst: "NS-102 Rett kontaktskjemaet" } } : {})}
+        {...(tilstand === "treff" || tilstand === "meny" ? { kontekst: { tekst: "NS-102 Rett kontaktskjemaet" } } : {})}
+        {...(utsiktDemo
+          ? {
+              startMarkert: startUtenSkriver,
+              telefonBredde: telefonBredde ?? 640,
+              tekster: { tittel: "Søk", vindusnavn: "Søk i demoen" },
+              fotHint: (r) => (r?.skriver ? "↵ lager oppgaven · Tab åpner vinduet" : r ? `Enter åpner «${r.tittel}»` : "↑↓ velg · ↵ åpne"),
+              radInnhold: (r) => (
+                <>
+                  <span aria-hidden="true" className="palett-ikon">{tegn(r)}</span>
+                  <span className="palett-tekst">
+                    <span className="palett-radtittel palett-kutt">{r.tittel}</span>
+                    {r.undertekst ? <span className="palett-under palett-kutt">{r.undertekst}</span> : null}
+                  </span>
+                  {r.ikon === "oppgave" ? <span className="palett-verdi">TSK</span> : r.merke ? <span className="palett-verdi">{r.merke}</span> : null}
+                </>
+              ),
+              radMeny: (r) => (
+                <button type="button" role="menuitem" style={{ display: "block", width: "100%", margin: 0, padding: "8px 12px", border: 0, background: "transparent", textAlign: "left", font: "inherit", color: "inherit", cursor: "pointer" }}
+                  onClick={() => { setSist(`Meny: kopierte «${r.tittel}»`); setApen(false); }}>
+                  Kopier lenke
+                </button>
+              ),
+              onTast: (ev) => {
+                if (ev.key !== "Tab" || ev.shiftKey) return;
+                ev.preventDefault();
+                setSist(`Tab med «${q}»`);
+                setApen(false);
+                return true;
+              },
+            }
+          : {})}
         onVelg={(r, { nyFane }) => {
           setSist(`Valgte «${r.tittel}»${nyFane ? " i ny fane" : ""}`);
           if (r.href !== "#") setPoster(nylig.registrer({ type: r.ikon ?? "side", id: r.id, tittel: r.tittel, href: r.href, ...(r.undertekst ? { undertekst: r.undertekst } : {}) }));

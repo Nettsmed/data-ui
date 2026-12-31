@@ -1,7 +1,8 @@
 /* @nettsmed/palett. Reads tokens and defines none; each app maps its own.
    Required: --ink-strong, --ink-muted, --line, --line-strong, --primary, --warning, --danger, --palett-flate, --palett-overlay.
    Optional: --palett-markert, --palett-skygge, --palett-radius.
-   --palett-synlig-* are set by the component: the part of the screen the keyboard leaves free. */
+   --palett-synlig-* are set by the component: the part of the screen the keyboard leaves free.
+   Phone layout is `.palett[data-telefon]`, set by the component from `telefonBredde` (default 640). */
 
 .palett {
   position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
@@ -85,33 +86,38 @@ html:has(.palett[open]) { overflow: hidden; }
 }
 .palett-antall { margin-left: auto; font-variant-numeric: tabular-nums; }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 640px) {
-  .palett { animation: palett-inn 140ms ease-out; }
+/* Row menu: drawn inside the dialog (not in <body>), or a modal dialog would make it inert. */
+.palett-meny {
+  position: fixed; z-index: 1; min-width: 160px; max-width: min(320px, calc(100vw - 16px)); margin: 0; padding: 4px;
+  background: var(--palett-flate); border: 1px solid var(--line); border-radius: var(--palett-radius, 8px);
+  box-shadow: var(--palett-skygge, none); color: var(--ink-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .palett:not([data-telefon]) { animation: palett-inn 140ms ease-out; }
 }
 @keyframes palett-inn { from { opacity: 0; } }
 
 /* A phone: the palette is a page. The title and ✕ on top, the hits in the middle, and the field at the foot, above the
-   keyboard and within reach of the thumb. */
-@media (max-width: 639.98px) {
-  .palett { background: var(--palett-flate); }
-  .palett-panel {
-    top: var(--palett-synlig-topp, 0); left: 0; transform: none; width: 100%; max-height: none;
-    height: var(--palett-synlig-hoyde, 100dvh); border: 0; border-radius: 0; box-shadow: none;
-    padding-top: env(safe-area-inset-top);
-    grid-template: "tittel lukk" auto "kontekst kontekst" auto "liste liste" minmax(0, 1fr) "fot fot" auto "felt felt" auto / minmax(0, 1fr) auto;
-  }
-  .palett-tittel { grid-area: tittel; display: block; padding: 12px 16px; font-size: 24px; line-height: 32px; font-weight: 600; }
-  .palett-lukk {
-    align-self: center; width: 44px; height: 44px; margin-right: 12px; border: 1px solid var(--line); border-radius: 50%;
-    color: var(--ink-strong);
-  }
-  .palett-kontekst { padding: 0 16px 4px; }
-  .palett-liste { padding: 4px 8px; }
-  .palett-rad { min-height: 48px; }
-  .palett-hint, .palett-snarvei, .palett-enter { display: none; }
-  .palett-fot { padding: 4px 16px; border-top: 0; }
-  .palett-felt {
-    margin: 0 12px max(12px, env(safe-area-inset-bottom)); padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 24px;
-  }
-  .palett-felt:focus-within { border-color: var(--primary); }
+   keyboard and within reach of the thumb. `data-telefon` is set from `telefonBredde` (default below 640 px). */
+.palett[data-telefon] { background: var(--palett-flate); }
+.palett[data-telefon] .palett-panel {
+  top: var(--palett-synlig-topp, 0); left: 0; transform: none; width: 100%; max-height: none;
+  height: var(--palett-synlig-hoyde, 100dvh); border: 0; border-radius: 0; box-shadow: none;
+  padding-top: env(safe-area-inset-top);
+  grid-template: "tittel lukk" auto "kontekst kontekst" auto "liste liste" minmax(0, 1fr) "fot fot" auto "felt felt" auto / minmax(0, 1fr) auto;
 }
+.palett[data-telefon] .palett-tittel { grid-area: tittel; display: block; padding: 12px 16px; font-size: 24px; line-height: 32px; font-weight: 600; }
+.palett[data-telefon] .palett-lukk {
+  align-self: center; width: 44px; height: 44px; margin-right: 12px; border: 1px solid var(--line); border-radius: 50%;
+  color: var(--ink-strong);
+}
+.palett[data-telefon] .palett-kontekst { padding: 0 16px 4px; }
+.palett[data-telefon] .palett-liste { padding: 4px 8px; }
+.palett[data-telefon] .palett-rad { min-height: 48px; }
+.palett[data-telefon] .palett-hint, .palett[data-telefon] .palett-snarvei, .palett[data-telefon] .palett-enter { display: none; }
+.palett[data-telefon] .palett-fot { padding: 4px 16px; border-top: 0; }
+.palett[data-telefon] .palett-felt {
+  margin: 0 12px max(12px, env(safe-area-inset-bottom)); padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 24px;
+}
+.palett[data-telefon] .palett-felt:focus-within { border-color: var(--primary); }

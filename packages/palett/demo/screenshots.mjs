@@ -67,6 +67,38 @@ try {
     assert.deepEqual(feil, []);
     await page.close();
   }
+
+  // Row menu open inside the dialog (not under an inert <body> portal).
+  {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 844 } });
+    await page.goto(`${url}?tema=nettsmed&tilstand=meny`, { waitUntil: "networkidle" });
+    await page.waitForSelector("dialog.palett[open]");
+    const rad = page.getByRole("option", { name: /Havbris/ }).first();
+    await rad.click({ button: "right" });
+    await page.waitForSelector("dialog.palett [role=menu]");
+    assert(await page.evaluate(() => {
+      const meny = document.querySelector("dialog.palett [role=menu]");
+      return meny !== null && document.querySelector("dialog.palett")?.contains(meny) === true;
+    }), "the row menu is inside the dialog");
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${out}meny-aapen-1440.png` });
+    await page.close();
+  }
+
+  // Phone page at 800 px when asked for (telefonBredde=960 ≈ 60rem).
+  {
+    const page = await browser.newPage({ viewport: { width: 800, height: 844 } });
+    await page.goto(`${url}?tema=nettsmed&tilstand=treff&telefon=960`, { waitUntil: "networkidle" });
+    await page.waitForSelector("dialog.palett[open][data-telefon]");
+    const f = await page.locator(".palett-felt").boundingBox();
+    assert(f.y > 700, "the field is at the foot at 800 px when telefon=960");
+    assert.equal(await page.locator(".palett-tittel").textContent(), "Søk");
+    assert.equal(await page.locator("dialog.palett").getAttribute("aria-label"), "Søk i demoen");
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: `${out}telefon-800.png` });
+    await page.close();
+  }
+
   console.log("screenshots written, browser checks passed");
 } finally {
   await browser.close();

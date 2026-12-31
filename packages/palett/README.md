@@ -52,6 +52,23 @@ the `ikon` prop), `merknad`, `snarvei`, `ekstern`, and:
 An action has `href: "#"` and is carried out by the app in `onVelg`. A group shows five rows and then «+ n flere»; `utenTak`
 shows all, and `totalt` with `flereHref` gives «Se alle N».
 
+## Optional hooks (Utsikt and similar)
+
+All of these are optional; omit them and behaviour is unchanged from 0.2.x.
+
+| Prop | What it does |
+|---|---|
+| `startMarkert(elementer)` | Key of the row marked for a new answer (`elementNokkel`), or `null` for none. A marking the user moved stays. |
+| `radMeny(rad)` | Menu for right-click and long press, drawn **inside** the dialog. Return `null` for no menu. |
+| `radInnhold(rad)` | Custom row body; the package still owns marking, clicks and roles. |
+| `fotHint(rad)` | Foot hint from the marked row (count on the right stays). |
+| `onTast(ev)` | Return `true` when the app handled the key (e.g. Tab). |
+| `tekster.vindusnavn` | Dialog `aria-label`. Phone heading stays `tekster.tittel`. |
+| `telefonBredde` | Phone page below this width in CSS pixels (default `640`). Pass `960` for 60rem. |
+
+Enter never chooses a `skriver` row through the package's own default marking after a moved mark disappears; only `startMarkert`
+(or the user) can put the mark on such a row.
+
 ## Answers from a server
 
 Set `laster` from the first key press, waiting time included. Enter then waits and opens the first hit when it comes, as long as

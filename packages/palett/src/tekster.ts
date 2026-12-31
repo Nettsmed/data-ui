@@ -1,7 +1,12 @@
 /** Alt paletten sier selv. Appen kan bytte ut enkelttekster med `tekster`. */
 export interface PalettTekster {
-  /** Navnet på vinduet, og overskriften på mobil. */
+  /** Overskriften på mobil. */
   tittel: string;
+  /**
+   * Tilgjengelig navn på dialogen (`aria-label`). Utelatt: samme som `tittel`, så dagens oppførsel står.
+   * Sett den når dialogen skal hete noe annet enn mobiloverskriften («Søk i Utsikt» vs «Søk»).
+   */
+  vindusnavn?: string;
   /** Navnet på feltet for skjermlesere. */
   feltnavn: string;
   plassholder: string;

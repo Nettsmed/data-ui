@@ -4,6 +4,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning: [S
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+### Added
+
+- Optional props so an app can match Utsikt's ⌘K without forking the package (AR-2168):
+  - `startMarkert`: which row is marked for a new answer (`null` = none). A marking the user moved stays.
+  - `radMeny`: right-click and long-press menu drawn inside the dialog (keys stay in the menu; focus returns to the field).
+  - `radInnhold`: custom row body; marking, clicks and roles stay with the package.
+  - `fotHint`: foot hint from the marked row.
+  - `onTast`: app key handler (e.g. Tab) before the package's own.
+  - `tekster.vindusnavn`: dialog accessible name, separate from the phone heading (`tittel`).
+  - `telefonBredde`: phone layout below this width in CSS pixels (default 640; Utsikt uses 960).
+
 ## [0.2.1] - 2026-12-27
 
 ### Fixed

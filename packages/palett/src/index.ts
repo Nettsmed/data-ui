@@ -1,6 +1,6 @@
 // @nettsmed/palett: én ⌘K for alle appene. Vinduet, tastene, rangeringen og «Nylig».
-export { Palett, type PalettProps } from "./Palett";
-export { usePalettSnarvei, useModifikator } from "./kroker";
+export { Palett, PALETT_TELEFON_BREDDE, type PalettProps } from "./Palett";
+export { usePalettSnarvei, useModifikator, useTelefon } from "./kroker";
 export {
   PALETT_TAK, antallTreff, elementNokkel, erPalettSnarvei, flatListe, flytt, likeIder, markertIndeks, modEnterRad,
   type PalettElement, type PalettGruppe, type PalettRad,
