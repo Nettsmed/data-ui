@@ -13,6 +13,8 @@ Prop names and visible text are Norwegian, like the AI bar's; docs are English.
 - **«Nylig» only keeps paths on the same site**, and survives blocked storage. `test/nylig.test.ts`.
 - The window is drawn in `<body>`: apps mount it in bars that are hidden on a phone. `test/vindu.test.tsx`.
 - The window opens in the same tap (`useLayoutEffect`), or iOS leaves the keyboard down.
+- Optional props (`startMarkert`, `radMeny`, `radInnhold`, `fotHint`, `onTast`, `vindusnavn`, `telefonBredde`)
+  keep today's defaults. Enter must never choose a `skriver` row the app did not ask to mark. `test/utsikt-gaps.test.tsx`.
 
 ## Work
 

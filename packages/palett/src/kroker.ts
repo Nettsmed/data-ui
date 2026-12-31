@@ -65,6 +65,23 @@ export function useModal(dialog: RefObject<HTMLDialogElement | null>, felt: RefO
   }, [dialog, felt]);
 }
 
+/**
+ * Om paletten skal tegnes som telefonside. `bredde` er den øvre grensen i CSS-piksler (standard 640): under den er det telefon.
+ * Utsikt bruker 960 (60rem). Uten `matchMedia` (jsdom) er det aldri telefon: appene tester desktop-markup.
+ */
+export function useTelefon(bredde: number = 640): boolean {
+  const [telefon, setTelefon] = useState(false);
+  useLayoutEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const mql = window.matchMedia(`(max-width: ${Math.max(0, bredde) - 0.02}px)`);
+    const sync = (): void => setTelefon(mql.matches);
+    sync();
+    mql.addEventListener("change", sync);
+    return () => mql.removeEventListener("change", sync);
+  }, [bredde]);
+  return telefon;
+}
+
 /** Den delen av skjermen som faktisk synes, som CSS-variabler. På iOS krymper tastaturet bare `visualViewport`, så feltet nederst ville ellers ligget under det. */
 export function useSynligFlate(): CSSProperties {
   const [flate, setFlate] = useState<{ topp: number; hoyde: number } | null>(null);

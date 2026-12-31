@@ -68,12 +68,22 @@ export function elementNokkel(el: PalettElement): string {
 }
 
 /**
- * Indeksen som er markert, eller -1 for ingen. `valgt` er nøkkelen til elementet brukeren flyttet markeringen til, `null` når den ikke er flyttet (første treff).
- * Er elementet borte, markeres første som ikke skriver noe, aldri en skrivende rad.
+ * Indeksen som er markert, eller -1 for ingen. `valgt` er nøkkelen til elementet brukeren flyttet markeringen til, `null` når den ikke er flyttet.
+ * Uten flytting: `startMarkert` velger nøkkelen (eller `null` for ingen), ellers første treff. Er elementet borte etter en flytting, markeres første
+ * som ikke skriver noe, aldri en skrivende rad — med mindre appen ba om den via `startMarkert`.
  */
-export function markertIndeks(elementer: readonly PalettElement[], valgt: string | null): number {
+export function markertIndeks(
+  elementer: readonly PalettElement[],
+  valgt: string | null,
+  startMarkert?: (elementer: readonly PalettElement[]) => string | null,
+): number {
   if (elementer.length === 0) return -1;
-  if (valgt === null) return 0;
+  if (valgt === null) {
+    if (startMarkert === undefined) return 0;
+    const start = startMarkert(elementer);
+    if (start === null) return -1;
+    return elementer.findIndex((el) => elementNokkel(el) === start);
+  }
   const funnet = elementer.findIndex((el) => elementNokkel(el) === valgt);
   return funnet !== -1 ? funnet : elementer.findIndex((el) => el.art !== "rad" || el.rad.skriver !== true);
 }
